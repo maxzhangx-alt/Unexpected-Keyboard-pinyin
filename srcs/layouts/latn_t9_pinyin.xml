@@ -2,9 +2,9 @@
 <!-- Chinese Pinyin input on a 9-key (T9) layout.
 
 Each key stands for its letters: type 64426 for "nihao" → 你好. The pinyin
-read from the digits is shown while typing. The spellings for the first
-digits are shown at the start of the candidates bar: pick one to fix it,
-backspace un-fixes it.
+read from the digits is shown while typing. The candidates bar shows words.
+Open the grid with ▼ to also see the spellings for the first digits, in a
+column on the left: pick one to fix it, backspace un-fixes it.
 - 分词 separates syllables (like an apostrophe).
 - Digits are on the top-left corner of the keys.
 - Space commits the first candidate, enter commits the pinyin letters.

@@ -11,24 +11,83 @@ import android.widget.TextView;
 import java.util.List;
 
 /** Every candidates in a scrollable grid, shown in place of the keyboard.
-    Rows are filled with candidates, longer candidates take more cells. */
-public class PinyinCandidatesGrid extends ScrollView
+    Rows are filled with candidates, longer candidates take more cells.
+    On the 9-key layout, the pinyin spellings of the first digits are listed
+    in a column on the left. */
+public class PinyinCandidatesGrid extends LinearLayout
 {
   /** Number of cells in a row. */
   static final int ROW_CELLS = 6;
+  /** Width of the spellings column relative to the grid. */
+  static final float SPELLINGS_WEIGHT = 0.18f;
 
+  ScrollView _spell_scroll;
+  LinearLayout _spells;
+  ScrollView _scroll;
   LinearLayout _rows;
   PinyinCandidatesView.Listener _listener = null;
 
   public PinyinCandidatesGrid(Context context, AttributeSet attrs)
   {
     super(context, attrs);
-    setFillViewport(true);
-    _rows = new LinearLayout(context);
-    _rows.setOrientation(LinearLayout.VERTICAL);
-    addView(_rows, new ViewGroup.LayoutParams(
+    setOrientation(HORIZONTAL);
+    _spell_scroll = new ScrollView(context);
+    _spell_scroll.setVerticalScrollBarEnabled(false);
+    _spells = new LinearLayout(context);
+    _spells.setOrientation(VERTICAL);
+    _spell_scroll.addView(_spells, new ViewGroup.LayoutParams(
           ViewGroup.LayoutParams.MATCH_PARENT,
           ViewGroup.LayoutParams.WRAP_CONTENT));
+    _spell_scroll.setVisibility(View.GONE);
+    addView(_spell_scroll, new LinearLayout.LayoutParams(0,
+          ViewGroup.LayoutParams.MATCH_PARENT, SPELLINGS_WEIGHT));
+    _scroll = new ScrollView(context);
+    _scroll.setFillViewport(true);
+    _rows = new LinearLayout(context);
+    _rows.setOrientation(VERTICAL);
+    _scroll.addView(_rows, new ViewGroup.LayoutParams(
+          ViewGroup.LayoutParams.MATCH_PARENT,
+          ViewGroup.LayoutParams.WRAP_CONTENT));
+    addView(_scroll, new LinearLayout.LayoutParams(0,
+          ViewGroup.LayoutParams.MATCH_PARENT, 1f - SPELLINGS_WEIGHT));
+  }
+
+  /** Show the pinyin spellings on the left. Hidden if [spellings] is empty. */
+  void set_spellings(List<String> spellings, int row_height, float text_size)
+  {
+    _spells.removeAllViews();
+    LinearLayout.LayoutParams lp =
+      (LinearLayout.LayoutParams)_scroll.getLayoutParams();
+    if (spellings.isEmpty())
+    {
+      _spell_scroll.setVisibility(View.GONE);
+      lp.weight = 1f;
+      _scroll.setLayoutParams(lp);
+      return;
+    }
+    _spell_scroll.setVisibility(View.VISIBLE);
+    lp.weight = 1f - SPELLINGS_WEIGHT;
+    _scroll.setLayoutParams(lp);
+    for (int i = 0; i < spellings.size(); i++)
+    {
+      TextView v = PinyinCandidatesView.inflate_item(getContext());
+      v.setText(spellings.get(i));
+      v.setTextSize(TypedValue.COMPLEX_UNIT_PX, text_size * 0.8f);
+      v.setAlpha(0.8f);
+      final int index = i;
+      v.setOnClickListener(new View.OnClickListener() {
+        public void onClick(View _v)
+        {
+          if (_listener != null)
+            _listener.pinyin_spelling_selected(index);
+        }
+      });
+      LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(
+          ViewGroup.LayoutParams.MATCH_PARENT, row_height);
+      p.setMargins(2, 2, 2, 2);
+      _spells.addView(v, p);
+    }
+    _spell_scroll.scrollTo(0, 0);
   }
 
   public void set_listener(PinyinCandidatesView.Listener l)
@@ -47,16 +106,24 @@ public class PinyinCandidatesGrid extends ScrollView
   }
 
   public void set_candidates(List<PinyinEngine.Candidate> candidates,
-      int row_height, float text_size)
+      List<String> spellings, int row_height, float text_size)
   {
+    set_spellings(spellings, row_height, text_size);
     java.util.ArrayList<String> items = new java.util.ArrayList<String>();
     for (PinyinEngine.Candidate c : candidates)
       items.add(c.text);
-    set_items(items, row_height, text_size);
+    fill_rows(items, row_height, text_size);
   }
 
   /** Show [items]. The listener receives the index in [items]. */
   public void set_items(List<String> items, int row_height, float text_size)
+  {
+    set_spellings(java.util.Collections.<String>emptyList(), row_height,
+        text_size);
+    fill_rows(items, row_height, text_size);
+  }
+
+  void fill_rows(List<String> items, int row_height, float text_size)
   {
     _rows.removeAllViews();
     LinearLayout row = null;
@@ -99,6 +166,6 @@ public class PinyinCandidatesGrid extends ScrollView
       p.setMargins(2, 2, 2, 2);
       row.addView(v, p);
     }
-    scrollTo(0, 0);
+    _scroll.scrollTo(0, 0);
   }
 }

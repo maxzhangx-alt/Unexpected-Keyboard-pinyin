@@ -53,6 +53,7 @@ public class Keyboard2 extends InputMethodService
   private boolean _grid_phrases = false;
   static final String GRID_CLOSE = "⌨";
   private List<PinyinEngine.Candidate> _pinyin_candidates = new ArrayList<PinyinEngine.Candidate>();
+  private List<String> _pinyin_spellings = new ArrayList<String>();
   /** Last non-pinyin layout used, for [SWITCH_PINYIN]. */
   private int _last_non_pinyin_layout = -1;
   /** Whether the current editor accepts pinyin input. */
@@ -291,7 +292,7 @@ public class Keyboard2 extends InputMethodService
       _grid_phrases = false;
       open_grid();
       _pinyin_candidates_grid.set_candidates(_pinyin_candidates,
-          grid_row_height(), grid_text_size());
+          _pinyin_spellings, grid_row_height(), grid_text_size());
       return;
     }
     else
@@ -755,11 +756,12 @@ public class Keyboard2 extends InputMethodService
         List<String> spellings)
     {
       _pinyin_candidates = candidates;
-      _pinyin_candidates_view.set_candidates(candidates, spellings);
+      _pinyin_spellings = spellings;
+      _pinyin_candidates_view.set_candidates(candidates);
       if (candidates.isEmpty())
         show_pinyin_grid(false);
       else if (_pinyin_grid_shown && !_grid_phrases)
-        _pinyin_candidates_grid.set_candidates(candidates,
+        _pinyin_candidates_grid.set_candidates(candidates, spellings,
             grid_row_height(), grid_text_size());
     }
 
