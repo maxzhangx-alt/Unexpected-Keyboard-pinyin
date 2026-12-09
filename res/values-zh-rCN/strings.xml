@@ -54,6 +54,11 @@
     <string name="pref_key_style">按键样式</string>
     <string name="pref_key_style_e_material">Material：圆角、无边框、角标更淡</string>
     <string name="pref_key_style_e_classic">经典：按主题原样</string>
+    <string name="pref_key_style_e_pill">胶囊：全圆角按键</string>
+    <string name="pref_key_style_e_square">方块：扁平直角按键</string>
+    <string name="pref_key_style_e_outline">线框：细边框，不填充</string>
+    <string name="pref_key_style_e_flat">无键框：只显示字符，没有按键背景</string>
+    <string name="pref_key_style_e_raised">立体：圆角按键，底部带阴影</string>
     <string name="pref_theme_e_system">跟随系统设置</string>
     <string name="pref_theme_e_material">Material（跟随系统）</string>
     <string name="pref_theme_e_materiallight">Material（浅色）</string>

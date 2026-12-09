@@ -52,10 +52,20 @@
   </string-array>
   <string-array name="pref_key_style_entries">
     <item>@string/pref_key_style_e_material</item>
+    <item>@string/pref_key_style_e_pill</item>
+    <item>@string/pref_key_style_e_square</item>
+    <item>@string/pref_key_style_e_outline</item>
+    <item>@string/pref_key_style_e_flat</item>
+    <item>@string/pref_key_style_e_raised</item>
     <item>@string/pref_key_style_e_classic</item>
   </string-array>
   <string-array name="pref_key_style_values">
     <item>material</item>
+    <item>pill</item>
+    <item>square</item>
+    <item>outline</item>
+    <item>flat</item>
+    <item>raised</item>
     <item>classic</item>
   </string-array>
   <string-array name="pref_theme_entries">

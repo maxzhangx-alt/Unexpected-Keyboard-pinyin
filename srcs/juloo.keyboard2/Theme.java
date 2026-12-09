@@ -178,29 +178,39 @@ public class Theme
       final Paint _special_sublabel_paint;
       final int _label_alpha_bits;
       final int _sublabel_alpha_bits;
-      /** Opacity of the corner labels with the material key style. */
-      static final float MATERIAL_SUBLABEL_OPACITY = 0.7f;
+      /** Opacity of the corner labels with the modern key styles. */
+      static final float SOFT_SUBLABEL_OPACITY = 0.7f;
 
       public Key(Theme theme, Config config, float keyWidth, boolean activated,
           KeyboardData.Key.Role role)
       {
-        boolean material = config.material_style && !config.borderConfig;
-        if (config.borderConfig)
-          border_radius = config.customBorderRadius * keyWidth;
-        else if (material)
-          border_radius = Math.max(theme.keyBorderRadius, config.material_radius);
-        else
-          border_radius = theme.keyBorderRadius;
+        // Key style, applied on top of the theme. Custom borders take
+        // precedence.
+        String style = config.borderConfig ? "classic" : config.key_style;
+        float dp = config.dp;
+        switch (style)
+        {
+          case "material": case "outline": case "flat":
+            border_radius = Math.max(theme.keyBorderRadius, 8 * dp); break;
+          case "pill": border_radius = 10000f; break; // Clamped when drawn
+          case "square": border_radius = 0f; break;
+          case "raised": border_radius = Math.max(theme.keyBorderRadius, 6 * dp); break;
+          default:
+            border_radius = config.borderConfig
+              ? config.customBorderRadius * keyWidth : theme.keyBorderRadius;
+            break;
+        }
         float bw;
+        int bg_opacity;
         if (activated)
         {
           bw = theme.keyBorderWidthActivated;
           bg_paint.setColor(theme.colorKeyActivated);
-          bg_paint.setAlpha(config.keyActivatedOpacity);
+          bg_opacity = config.keyActivatedOpacity;
         }
         else
         {
-          int bg_opacity = config.keyOpacity;
+          bg_opacity = config.keyOpacity;
           switch (role)
           {
             case Action:
@@ -221,21 +231,42 @@ public class Theme
               bw = config.borderConfig ? config.customBorderLineWidth : theme.keyBorderWidth;
               break;
           }
-          bg_paint.setAlpha(bg_opacity);
+          // Only the pressed keys have a background.
+          if (style.equals("outline") || style.equals("flat"))
+            bg_opacity = 0;
         }
-        border_width = material ? 0 : bw;
-        border_left_paint = init_border_paint(config, border_width, theme.keyBorderColorLeft);
-        border_top_paint = init_border_paint(config, border_width, theme.keyBorderColorTop);
-        border_right_paint = init_border_paint(config, border_width, theme.keyBorderColorRight);
-        border_bottom_paint = init_border_paint(config, border_width, theme.keyBorderColorBottom);
+        bg_paint.setAlpha(bg_opacity);
+        int left = theme.keyBorderColorLeft, top = theme.keyBorderColorTop,
+            right = theme.keyBorderColorRight, bottom = theme.keyBorderColorBottom;
+        boolean suggestion = role == KeyboardData.Key.Role.Suggestion;
+        switch (style)
+        {
+          case "classic": break;
+          case "outline":
+            bw = (activated || suggestion) ? 0 : 1 * dp;
+            left = top = right = bottom = (theme.labelColor & 0x00FFFFFF) | 0x66000000;
+            break;
+          case "raised":
+            // A shadow below the key.
+            bw = (activated || suggestion) ? 0 : 2 * dp;
+            left = top = right = 0;
+            bottom = 0x59000000;
+            break;
+          default: bw = 0; break;
+        }
+        border_width = bw;
+        border_left_paint = init_border_paint(config, border_width, left);
+        border_top_paint = init_border_paint(config, border_width, top);
+        border_right_paint = init_border_paint(config, border_width, right);
+        border_bottom_paint = init_border_paint(config, border_width, bottom);
         _label_paint = init_label_paint(config, null);
         _special_label_paint = init_label_paint(config, _key_font);
         _sublabel_paint = init_label_paint(config, null);
         _special_sublabel_paint = init_label_paint(config, _key_font);
         _label_alpha_bits = (config.labelBrightness & 0xFF) << 24;
         int sub_alpha = config.labelBrightness & 0xFF;
-        if (config.material_style)
-          sub_alpha = (int)(sub_alpha * MATERIAL_SUBLABEL_OPACITY);
+        if (!style.equals("classic"))
+          sub_alpha = (int)(sub_alpha * SOFT_SUBLABEL_OPACITY);
         _sublabel_alpha_bits = sub_alpha << 24;
       }
 
