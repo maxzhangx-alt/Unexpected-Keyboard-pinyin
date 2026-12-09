@@ -293,6 +293,13 @@ public final class Config
         if ((night_mode & Configuration.UI_MODE_NIGHT_NO) != 0)
           return R.style.MonetLight;
         return R.style.MonetDark;
+      case "materiallight": return R.style.MaterialLight;
+      case "materialdark": return R.style.MaterialDark;
+      default:
+      case "material":
+        if ((night_mode & Configuration.UI_MODE_NIGHT_NO) != 0)
+          return R.style.MaterialLight;
+        return R.style.MaterialDark;
       case "rosepine": return R.style.RosePine;
       case "everforestlight": return R.style.EverforestLight;
       case "cobalt": return R.style.Cobalt;
@@ -300,7 +307,6 @@ public final class Config
       case "epaperblack": return R.style.ePaperBlack;
       case "dracula": return R.style.Dracula;
       case "gradientpurplepink": return R.style.GradientPurplePink;
-      default:
       case "system":
         if ((night_mode & Configuration.UI_MODE_NIGHT_NO) != 0)
           return R.style.Light;
