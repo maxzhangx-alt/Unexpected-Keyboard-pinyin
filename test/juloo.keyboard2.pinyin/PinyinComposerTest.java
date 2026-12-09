@@ -179,6 +179,37 @@ public class PinyinComposerTest
   }
 
   @Test
+  public void learn_and_forget()
+  {
+    type("shi");
+    String first = candidates.get(0).text;
+    int idx = 1;
+    String picked = candidates.get(idx).text;
+    composer.select(idx, ic);
+    type("shi");
+    assertEquals(picked, candidates.get(0).text); // Learned
+    boolean[] was_learned = new boolean[1];
+    assertEquals(picked, composer.forget(0, was_learned).text);
+    assertTrue(was_learned[0]);
+    assertEquals(first, candidates.get(0).text); // Back to normal
+    composer.forget(0, was_learned); // Not learned: ranked lower
+    assertFalse(was_learned[0]);
+    assertNotEquals(first, candidates.get(0).text);
+    composer.select(candidates.indexOf(find(first)), ic); // Picked again
+    type("shi");
+    assertEquals(first, candidates.get(0).text);
+    PinyinComposer._engine.learned().clear();
+  }
+
+  PinyinEngine.Candidate find(String text)
+  {
+    for (PinyinEngine.Candidate c : candidates)
+      if (c.text.equals(text))
+        return c;
+    return null;
+  }
+
+  @Test
   public void cancel()
   {
     type("abc");

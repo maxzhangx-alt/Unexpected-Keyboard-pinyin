@@ -163,6 +163,8 @@
     <string name="pref_split_layout_wide">在宽屏上</string>
     <string name="pref_category_suggestions">建议</string>
     <string name="pref_category_pinyin">拼音</string>
+    <string name="pinyin_forgotten">已忘记「%s」</string>
+    <string name="pinyin_demoted">「%s」的排序已降低</string>
     <string name="pref_pinyin_fuzzy_title">模糊音</string>
     <string name="pref_pinyin_fuzzy_summary">把相近的读音视为相同</string>
     <string name="pref_pinyin_correction_title">自动纠错</string>

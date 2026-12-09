@@ -216,6 +216,23 @@ public final class PinyinComposer
     refresh_candidates();
   }
 
+  /** The user long pressed a candidate to forget it. Returns the candidate
+      or [null] if it can't be forgotten. [was_learned] receives whether the
+      word had been learned. */
+  public PinyinEngine.Candidate forget(int index, boolean[] was_learned)
+  {
+    PinyinEngine engine = _engine;
+    if (engine == null || index < 0 || index >= _candidates.size())
+      return null;
+    PinyinEngine.Candidate c = _candidates.get(index);
+    if (c.entry < 0) // A sentence, not a word
+      return null;
+    was_learned[0] = engine.forget(c);
+    save_learned();
+    refresh_candidates();
+    return c;
+  }
+
   /** The editor might have changed the text or the cursor might have been
       moved by the user. */
   public void selection_updated(int new_sel_start, int new_sel_end,

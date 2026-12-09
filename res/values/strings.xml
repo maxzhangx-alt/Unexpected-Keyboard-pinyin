@@ -38,6 +38,8 @@
     <string name="pref_extra_keys_internal">Select keys to add to the keyboard</string>
     <string name="pref_category_suggestions">Suggestions</string>
     <string name="pref_category_pinyin">Pinyin</string>
+    <string name="pinyin_forgotten">Forgot “%s”</string>
+    <string name="pinyin_demoted">“%s” will be ranked lower</string>
     <string name="pref_pinyin_fuzzy_title">Fuzzy pinyin</string>
     <string name="pref_pinyin_fuzzy_summary">Treat similar sounds as the same</string>
     <string name="pref_pinyin_correction_title">Correct typos</string>

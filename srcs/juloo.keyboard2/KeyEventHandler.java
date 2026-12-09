@@ -110,6 +110,12 @@ public final class KeyEventHandler
     send_text(text);
   }
 
+  /** Forget a pinyin candidate, see [PinyinComposer.forget]. */
+  public PinyinEngine.Candidate pinyin_forget(int index, boolean[] was_learned)
+  {
+    return _pinyin.forget(index, was_learned);
+  }
+
   /** A candidate was picked in the pinyin candidates view. */
   public void pinyin_candidate_selected(int index)
   {

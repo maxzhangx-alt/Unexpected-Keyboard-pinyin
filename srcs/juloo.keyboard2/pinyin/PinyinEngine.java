@@ -53,6 +53,8 @@ public final class PinyinEngine
   static final double UNCONVERTED_COST = 100.;
   /** Weight of the user's selection history. */
   static final double LEARN_WEIGHT = 2.5;
+  /** Penalty of a word the user asked to forget. */
+  static final double FORGOTTEN_COST = 6.;
   /** Longest word considered, in syllables. */
   static final int MAX_WORD_SYLLABLES = 8;
   /** Cost of a syllable read with a fuzzy rule ("zong" read as "zhong"). */
@@ -94,7 +96,22 @@ public final class PinyinEngine
     if (c.entry < 0)
       return;
     Integer n = _learned.get(c.text);
-    _learned.put(c.text, (n == null) ? 1 : n + 1);
+    _learned.put(c.text, (n == null || n < 0) ? 1 : n + 1);
+  }
+
+  /** The user asked to forget [c]. If it was learned, the history is
+      removed. Otherwise, the word is ranked lower. Returns [true] if the
+      word was learned before. */
+  public boolean forget(Candidate c)
+  {
+    Integer n = _learned.get(c.text);
+    if (n != null && n > 0)
+    {
+      _learned.remove(c.text);
+      return true;
+    }
+    _learned.put(c.text, -1);
+    return false;
   }
 
   public Map<String, Integer> learned() { return _learned; }
@@ -220,7 +237,12 @@ public final class PinyinEngine
     double s = Math.log(_dict.weights[e.entry] + 1.) - e.cost;
     Integer learned = _learned.get(_dict.words[e.entry]);
     if (learned != null)
-      s += LEARN_WEIGHT * Math.log(1. + learned);
+    {
+      if (learned > 0)
+        s += LEARN_WEIGHT * Math.log(1. + learned);
+      else
+        s -= FORGOTTEN_COST;
+    }
     return s;
   }
 

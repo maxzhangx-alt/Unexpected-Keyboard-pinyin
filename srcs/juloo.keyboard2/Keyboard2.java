@@ -207,6 +207,21 @@ public class Keyboard2 extends InputMethodService
         show_phrases();
       }
 
+      public void pinyin_candidate_long_pressed(int index)
+      {
+        if (_pinyin_grid_shown && _grid_phrases)
+          return;
+        boolean[] was_learned = new boolean[1];
+        PinyinEngine.Candidate c =
+          _keyeventhandler.pinyin_forget(index, was_learned);
+        if (c == null)
+          return;
+        android.widget.Toast.makeText(Keyboard2.this,
+            getString(was_learned[0] ? R.string.pinyin_forgotten
+              : R.string.pinyin_demoted, c.text),
+            android.widget.Toast.LENGTH_SHORT).show();
+      }
+
       public void pinyin_toggle_grid()
       {
         show_pinyin_grid(!_pinyin_grid_shown);

@@ -24,6 +24,8 @@ public class PinyinCandidatesView extends LinearLayout
     public void pinyin_toggle_grid();
     /** The phrases button was pressed. */
     public void pinyin_show_phrases();
+    /** A candidate was long pressed. */
+    public void pinyin_candidate_long_pressed(int index);
   }
 
   /** Height of the bar relative to a keyboard row. */
@@ -146,6 +148,14 @@ public class PinyinCandidatesView extends LinearLayout
       {
         if (_listener != null)
           _listener.pinyin_candidate_selected(index);
+      }
+    });
+    v.setOnLongClickListener(new View.OnLongClickListener() {
+      public boolean onLongClick(View _v)
+      {
+        if (_listener != null)
+          _listener.pinyin_candidate_long_pressed(index);
+        return true;
       }
     });
     _items.add(v);

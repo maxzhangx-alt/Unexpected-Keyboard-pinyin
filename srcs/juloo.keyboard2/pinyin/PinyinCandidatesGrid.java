@@ -86,6 +86,14 @@ public class PinyinCandidatesGrid extends ScrollView
             _listener.pinyin_candidate_selected(index);
         }
       });
+      v.setOnLongClickListener(new View.OnLongClickListener() {
+        public boolean onLongClick(View _v)
+        {
+          if (_listener != null)
+            _listener.pinyin_candidate_long_pressed(index);
+          return true;
+        }
+      });
       LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0,
           ViewGroup.LayoutParams.MATCH_PARENT, c);
       p.setMargins(2, 2, 2, 2);
