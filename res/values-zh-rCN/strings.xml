@@ -193,7 +193,7 @@
     <string name="pref_pinyin_correction_title">自动纠错</string>
     <string name="pref_pinyin_correction_summary">例如 zhogn → zhong</string>
     <string name="pref_pinyin_phrases_title">常用语</string>
-    <string name="pref_pinyin_phrases_summary">每行一条。点候选栏里的「常用语」即可输入。在那里点「＋粘贴」可添加刚复制的文字，长按某条可删除。</string>
+    <string name="pref_pinyin_phrases_summary">每行一条。在拼音布局中往 s 键左上角滑（九宫格是「，」键左上角）打开常用语。在那里点「＋粘贴」可添加刚复制的文字，长按某条可删除。</string>
     <string name="pref_theme_e_everforestlight">Everforest Light</string>
     <string name="pref_theme_e_cobalt">钴蓝</string>
     <string name="pref_portrait_unfolded">竖屏展开模式</string>

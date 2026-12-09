@@ -30,7 +30,7 @@ backspace deletes it, the bottom corners of backspace copy (↓) and cut (↘). 
   </row>
   <row>
     <key shift="0.5" c="a" nw="loc tab" ne="`"/>
-    <key c="s"/>
+    <key c="s" nw="phrases"/>
     <key c="d"/>
     <key c="f"/>
     <key c="g" ne="-" sw="——"/>

@@ -22,8 +22,6 @@ public class PinyinCandidatesView extends LinearLayout
     public void pinyin_candidate_selected(int index);
     /** The expand button was pressed. */
     public void pinyin_toggle_grid();
-    /** The phrases button was pressed. */
-    public void pinyin_show_phrases();
     /** A candidate was long pressed. */
     public void pinyin_candidate_long_pressed(int index);
     /** A pinyin spelling was picked in the grid, on the 9-key layout. */
@@ -35,7 +33,6 @@ public class PinyinCandidatesView extends LinearLayout
 
   HorizontalScrollView _scroll;
   LinearLayout _row;
-  TextView _hint;
   TextView _expand;
   final ArrayList<TextView> _items = new ArrayList<TextView>();
   Listener _listener = null;
@@ -56,16 +53,6 @@ public class PinyinCandidatesView extends LinearLayout
     _scroll.addView(_row, new ViewGroup.LayoutParams(
           ViewGroup.LayoutParams.WRAP_CONTENT,
           ViewGroup.LayoutParams.MATCH_PARENT));
-    _hint = inflate_item(context);
-    _hint.setText(R.string.pinyin_phrases_button);
-    _hint.setOnClickListener(new View.OnClickListener() {
-      public void onClick(View _v)
-      {
-        if (_listener != null)
-          _listener.pinyin_show_phrases();
-      }
-    });
-    _row.addView(_hint, item_layout_params());
     _expand = inflate_item(context);
     _expand.setText(EXPAND);
     _expand.setOnClickListener(new View.OnClickListener() {
@@ -112,7 +99,6 @@ public class PinyinCandidatesView extends LinearLayout
       else
         v.setVisibility(View.GONE);
     }
-    _hint.setVisibility(n == 0 ? View.VISIBLE : View.GONE);
     _expand.setVisibility(n > 1 ? View.VISIBLE : View.GONE);
     _scroll.scrollTo(0, 0);
   }
@@ -128,7 +114,6 @@ public class PinyinCandidatesView extends LinearLayout
     _text_size = Math.min(
         row_height * config.characterSize * config.labelTextSize,
         _bar_height * 0.6f);
-    _hint.setTextSize(TypedValue.COMPLEX_UNIT_PX, _text_size * 0.8f);
     _expand.setTextSize(TypedValue.COMPLEX_UNIT_PX, _text_size * 0.6f);
     for (TextView v : _items)
       v.setTextSize(TypedValue.COMPLEX_UNIT_PX, _text_size);

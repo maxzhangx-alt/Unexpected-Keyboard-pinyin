@@ -48,7 +48,7 @@
     <string name="pref_pinyin_correction_title">Correct typos</string>
     <string name="pref_pinyin_correction_summary">For example zhogn → zhong</string>
     <string name="pref_pinyin_phrases_title">Common phrases</string>
-    <string name="pref_pinyin_phrases_summary">One per line. Tap 常用语 in the candidates bar to insert them. There, ＋粘贴 adds the copied text and a long press removes a phrase.</string>
+    <string name="pref_pinyin_phrases_summary">One per line. Swipe to 常用 (top-left of s on the pinyin layouts) to insert them. There, ＋粘贴 adds the copied text and a long press removes a phrase.</string>
     <string name="pref_suggestions_title">Suggestions</string>
     <string name="pref_suggestions_summary">Enable word completion and spell checking</string>
     <string name="pref_space_bar_auto_complete_title">Autocomplete with the space bar</string>

@@ -219,11 +219,6 @@ public class Keyboard2 extends InputMethodService
         }
       }
 
-      public void pinyin_show_phrases()
-      {
-        show_phrases();
-      }
-
       public void pinyin_candidate_long_pressed(int index)
       {
         if (_pinyin_grid_shown && _grid_phrases)

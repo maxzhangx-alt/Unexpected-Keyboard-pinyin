@@ -11,7 +11,7 @@ column on the left: pick one to fix it, backspace un-fixes it.
 -->
 <keyboard name="拼音 Pinyin (9键)" script="latin" ime="pinyin">
   <row height="1.2">
-    <key width="1.6" c="，" ne="、" se="；"/>
+    <key width="1.6" c="，" nw="phrases" ne="、" se="；"/>
     <key width="2.4" c="t9_1" nw="1" ne="（" se="）"/>
     <key width="2.4" c="t9_2" nw="2" ne="“" se="”"/>
     <key width="2.4" c="t9_3" nw="3" ne="《" se="》"/>
