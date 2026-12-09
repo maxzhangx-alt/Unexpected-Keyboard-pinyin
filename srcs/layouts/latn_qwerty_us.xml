@@ -52,7 +52,7 @@ Useful links.
   </row>
   <row>
     <key shift="0.5" c="a" nw="loc tab" ne="`"/>
-    <key c="s" ne="loc §" sw="loc ß"/>
+    <key c="s" nw="phrases" ne="loc §" sw="loc ß"/>
     <key c="d"/>
     <key c="f"/>
     <key c="g" ne="-" sw="_"/>

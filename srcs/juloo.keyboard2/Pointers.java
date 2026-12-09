@@ -442,12 +442,28 @@ public final class Pointers implements Handler.Callback
   }
 
   /** A pointer is long pressing. */
+  /** Whether [k] has both the up and down arrows. */
+  static boolean is_arrow_key(KeyboardData.Key k)
+  {
+    if (k == null)
+      return false;
+    boolean up = false, down = false;
+    for (KeyValue kv : k.keys)
+      if (kv != null && kv.getKind() == KeyValue.Kind.Keyevent)
+      {
+        if (kv.getKeyevent() == android.view.KeyEvent.KEYCODE_DPAD_UP) up = true;
+        if (kv.getKeyevent() == android.view.KeyEvent.KEYCODE_DPAD_DOWN) down = true;
+      }
+    return up && down;
+  }
+
   private void handleLongPress(Pointer ptr)
   {
-    // Holding the joystick key without moving starts the joystick.
-    if (ptr.gesture == null && ptr.value != null
+    // Holding the center of the arrow key (or of a joystick key) without
+    // moving starts the joystick. A tap on the center types its key normally.
+    if (ptr.gesture == null && (is_arrow_key(ptr.key) || (ptr.value != null
         && ptr.value.getKind() == KeyValue.Kind.Slider
-        && ptr.value.getSlider() == KeyValue.Slider.Joystick)
+        && ptr.value.getSlider() == KeyValue.Slider.Joystick)))
     {
       ptr.flags |= FLAG_P_SLIDING;
       ptr.joystick = new Joystick(ptr);
