@@ -43,8 +43,8 @@ backspace deletes it, the bottom corners of backspace copy (↓) and cut (↘). 
     <key width="1.5" role="action" c="shift" ne="loc capslock"/>
     <key c="z"/>
     <key c="x" nw="superscript" sw="subscript"/>
-    <key c="c" ne="《"/>
-    <key c="v" ne="》"/>
+    <key c="c" ne="《" sw="&lt;" se="≤"/>
+    <key c="v" ne="》" sw="&gt;" se="≥"/>
     <key c="b" sw="/"/>
     <key c="n" ne="：" sw="；" se="、"/>
     <key c="m" nw="'" ne="&quot;" sw="，" se="。"/>

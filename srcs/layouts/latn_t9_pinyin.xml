@@ -27,8 +27,8 @@ column on the left: pick one to fix it, backspace un-fixes it.
   <row height="1.2">
     <key width="1.6" c="？" ne="\@" se="\#"/>
     <key width="2.4" c="t9_7" nw="7" ne="'" se="&quot;"/>
-    <key width="2.4" c="t9_8" nw="8" ne="+" se="="/>
-    <key width="2.4" c="t9_9" nw="9" ne="*" se="/"/>
+    <key width="2.4" c="t9_8" nw="8" ne="+" se="=" sw="&lt;"/>
+    <key width="2.4" c="t9_9" nw="9" ne="*" se="/" sw="&gt;"/>
     <key width="1.6" role="action" c="switch_numeric"/>
   </row>
 </keyboard>
