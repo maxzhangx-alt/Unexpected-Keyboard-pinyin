@@ -26,6 +26,8 @@ public class PinyinCandidatesView extends LinearLayout
     public void pinyin_show_phrases();
     /** A candidate was long pressed. */
     public void pinyin_candidate_long_pressed(int index);
+    /** A pinyin spelling was picked, on the 9-key layout. */
+    public void pinyin_spelling_selected(int index);
   }
 
   /** Height of the bar relative to a keyboard row. */
@@ -36,6 +38,9 @@ public class PinyinCandidatesView extends LinearLayout
   TextView _hint;
   TextView _expand;
   final ArrayList<TextView> _items = new ArrayList<TextView>();
+  /** Pinyin spellings, shown before the candidates. */
+  LinearLayout _spell_row;
+  final ArrayList<TextView> _spell_items = new ArrayList<TextView>();
   Listener _listener = null;
   float _text_size = 0f;
   int _bar_height = 0;
@@ -64,6 +69,11 @@ public class PinyinCandidatesView extends LinearLayout
       }
     });
     _row.addView(_hint, item_layout_params());
+    _spell_row = new LinearLayout(context);
+    _spell_row.setOrientation(HORIZONTAL);
+    _row.addView(_spell_row, new LinearLayout.LayoutParams(
+          ViewGroup.LayoutParams.WRAP_CONTENT,
+          ViewGroup.LayoutParams.MATCH_PARENT));
     _expand = inflate_item(context);
     _expand.setText(EXPAND);
     _expand.setOnClickListener(new View.OnClickListener() {
@@ -94,8 +104,24 @@ public class PinyinCandidatesView extends LinearLayout
   public int bar_height() { return _bar_height; }
   public float text_size() { return _text_size; }
 
-  public void set_candidates(List<PinyinEngine.Candidate> candidates)
+  public void set_candidates(List<PinyinEngine.Candidate> candidates,
+      List<String> spellings)
   {
+    int ns = spellings.size();
+    while (_spell_items.size() < ns)
+      add_spelling_view();
+    for (int i = 0; i < _spell_items.size(); i++)
+    {
+      TextView v = _spell_items.get(i);
+      if (i < ns)
+      {
+        v.setText(spellings.get(i));
+        v.setVisibility(View.VISIBLE);
+      }
+      else
+        v.setVisibility(View.GONE);
+    }
+    _spell_row.setVisibility(ns == 0 ? View.GONE : View.VISIBLE);
     int n = candidates.size();
     while (_items.size() < n)
       add_item_view();
@@ -130,6 +156,28 @@ public class PinyinCandidatesView extends LinearLayout
     _expand.setTextSize(TypedValue.COMPLEX_UNIT_PX, _text_size * 0.6f);
     for (TextView v : _items)
       v.setTextSize(TypedValue.COMPLEX_UNIT_PX, _text_size);
+    for (TextView v : _spell_items)
+      v.setTextSize(TypedValue.COMPLEX_UNIT_PX, _text_size * SPELLING_SIZE);
+  }
+
+  static final float SPELLING_SIZE = 0.75f;
+
+  void add_spelling_view()
+  {
+    final int index = _spell_items.size();
+    TextView v = inflate_item(getContext());
+    v.setAlpha(0.7f);
+    if (_text_size > 0f)
+      v.setTextSize(TypedValue.COMPLEX_UNIT_PX, _text_size * SPELLING_SIZE);
+    v.setOnClickListener(new View.OnClickListener() {
+      public void onClick(View _v)
+      {
+        if (_listener != null)
+          _listener.pinyin_spelling_selected(index);
+      }
+    });
+    _spell_items.add(v);
+    _spell_row.addView(v, item_layout_params());
   }
 
   static TextView inflate_item(Context ctx)

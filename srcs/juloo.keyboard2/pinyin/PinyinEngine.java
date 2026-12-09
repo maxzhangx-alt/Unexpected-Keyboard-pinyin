@@ -32,6 +32,10 @@ public final class PinyinEngine
     /** Dictionary entry or [-1] for a sentence. */
     final int entry;
     final double score;
+    /** For the first candidate of an input containing T9 digits: the pinyin
+        spelling of the input, to be shown while composing. [null]
+        otherwise. */
+    public String reading = null;
 
     Candidate(String t, int c, int e, double s)
     {
@@ -88,6 +92,201 @@ public final class PinyinEngine
   public PinyinEngine(PinyinDict dict)
   {
     _dict = dict;
+    build_t9();
+  }
+
+  /** The 9-key layout sends these characters: [T9_KEY_BASE + d] for the key
+      of digit [d]. The key "1" is the syllable separator. */
+  public static final char T9_KEY_BASE = '\uE100';
+  static final String[] T9_LETTERS = {
+    "", "'", "abc", "def", "ghi", "jkl", "mno", "pqrs", "tuv", "wxyz" };
+
+  /** The input character for a key of the 9-key layout or [0] if [c] isn't
+      sent by such a key. Digits from [2] to [9] stand for their letters. */
+  public static char t9_input(char c)
+  {
+    int d = c - T9_KEY_BASE;
+    if (d < 1 || d > 9)
+      return 0;
+    return (d == 1) ? '\'' : (char)('0' + d);
+  }
+
+  static boolean is_t9_digit(char c)
+  {
+    return c >= '2' && c <= '9';
+  }
+
+  public static char t9_digit_of(char letter)
+  {
+    for (int d = 2; d <= 9; d++)
+      if (T9_LETTERS[d].indexOf(letter) >= 0)
+        return (char)('0' + d);
+    return 0;
+  }
+
+  /** Whether [input] contains T9 digits. */
+  public static boolean has_t9(CharSequence input)
+  {
+    for (int i = 0; i < input.length(); i++)
+      if (is_t9_digit(input.charAt(i)))
+        return true;
+    return false;
+  }
+
+  /** Syllables matching a digit sequence exactly, as ranges of ids
+      [lo0, hi0, lo1, hi1, ...]. */
+  final HashMap<String, int[]> _t9_exact = new HashMap<String, int[]>();
+  /** Syllables longer than a digit sequence and starting with it. */
+  final HashMap<String, int[]> _t9_longer = new HashMap<String, int[]>();
+  /** Ids of the syllables matching a digit sequence exactly, most frequent
+      first. */
+  final HashMap<String, int[]> _t9_by_freq = new HashMap<String, int[]>();
+
+  void build_t9()
+  {
+    int ns = _dict.syllables.length;
+    final double[] freq = new double[ns];
+    for (int e = 0; e < _dict.count; e++)
+      if (_dict.length(e) == 1)
+        freq[_dict.syllable(e, 0)] += _dict.weights[e];
+    HashMap<String, ArrayList<Integer>> exact =
+      new HashMap<String, ArrayList<Integer>>();
+    HashMap<String, ArrayList<Integer>> longer =
+      new HashMap<String, ArrayList<Integer>>();
+    for (int id = 0; id < ns; id++)
+    {
+      String syl = _dict.syllables[id];
+      StringBuilder d = new StringBuilder();
+      for (int i = 0; i < syl.length(); i++)
+        d.append(t9_digit_of(syl.charAt(i)));
+      String ds = d.toString();
+      add_to(exact, ds, id);
+      for (int k = 1; k < ds.length(); k++)
+        add_to(longer, ds.substring(0, k), id);
+    }
+    for (Map.Entry<String, ArrayList<Integer>> e : exact.entrySet())
+    {
+      _t9_exact.put(e.getKey(), to_ranges(e.getValue()));
+      ArrayList<Integer> ids = new ArrayList<Integer>(e.getValue());
+      Collections.sort(ids, new Comparator<Integer>() {
+        public int compare(Integer a, Integer b)
+        {
+          return Double.compare(freq[b], freq[a]);
+        }
+      });
+      int[] r = new int[ids.size()];
+      for (int i = 0; i < r.length; i++)
+        r[i] = ids.get(i);
+      _t9_by_freq.put(e.getKey(), r);
+    }
+    for (Map.Entry<String, ArrayList<Integer>> e : longer.entrySet())
+      _t9_longer.put(e.getKey(), to_ranges(e.getValue()));
+  }
+
+  static void add_to(HashMap<String, ArrayList<Integer>> m, String k, int id)
+  {
+    ArrayList<Integer> l = m.get(k);
+    if (l == null)
+    {
+      l = new ArrayList<Integer>();
+      m.put(k, l);
+    }
+    l.add(id);
+  }
+
+  /** [ids] is sorted. */
+  static int[] to_ranges(List<Integer> ids)
+  {
+    ArrayList<Integer> r = new ArrayList<Integer>();
+    for (int id : ids)
+    {
+      int n = r.size();
+      if (n > 0 && r.get(n - 1) == id - 1)
+        r.set(n - 1, id);
+      else
+      {
+        r.add(id);
+        r.add(id);
+      }
+    }
+    int[] a = new int[r.size()];
+    for (int i = 0; i < a.length; i++)
+      a[i] = r.get(i);
+    return a;
+  }
+
+  /** Pinyin spellings that the user can choose for the first digits of
+      [input], most likely first: complete syllables, longest first, then
+      the letters of the first digit. Empty if [input] contains no digits. */
+  public List<String> t9_spellings(String input, String reading)
+  {
+    ArrayList<String> out = new ArrayList<String>();
+    String preferred = preferred_spelling(input, reading);
+    if (preferred != null)
+      out.add(preferred);
+    int p = t9_spellings_start(input);
+    if (p < 0)
+      return out;
+    int end = p;
+    while (end < input.length() && is_t9_digit(input.charAt(end)))
+      end++;
+    for (int len = Math.min(_dict.max_syllable_len, end - p); len >= 1; len--)
+    {
+      int[] ids = _t9_by_freq.get(input.substring(p, p + len));
+      if (ids != null)
+        for (int id : ids)
+          if (!out.contains(_dict.syllables[id]))
+            out.add(_dict.syllables[id]);
+    }
+    String letters = T9_LETTERS[input.charAt(p) - '0'];
+    for (int i = 0; i < letters.length(); i++)
+    {
+      String l = letters.substring(i, i + 1);
+      if (!out.contains(l))
+        out.add(l);
+    }
+    return out;
+  }
+
+  /** The syllable used by [reading] for the first digits of [input], if it
+      is a complete syllable. */
+  String preferred_spelling(String input, String reading)
+  {
+    int p = t9_spellings_start(input);
+    if (p < 0 || reading == null)
+      return null;
+    // Digits and letters are read one for one, apostrophes are not.
+    int idx = 0;
+    for (int i = 0; i < p; i++)
+      if (input.charAt(i) != '\'')
+        idx++;
+    int at = 0;
+    for (String seg : reading.split("'"))
+    {
+      if (at == idx)
+      {
+        int end = p;
+        while (end < input.length() && is_t9_digit(input.charAt(end)))
+          end++;
+        if (seg.length() > end - p)
+          return null;
+        int[] ids = _t9_exact.get(input.substring(p, p + seg.length()));
+        return (ids != null && _dict.syllable_id(seg) >= 0) ? seg : null;
+      }
+      at += seg.length();
+      if (at > idx)
+        return null;
+    }
+    return null;
+  }
+
+  /** Position of the first digit of [input] or [-1]. */
+  public static int t9_spellings_start(String input)
+  {
+    for (int i = 0; i < input.length(); i++)
+      if (is_t9_digit(input.charAt(i)))
+        return i;
+    return -1;
   }
 
   /** The user picked [c]. It will rank higher next time. */
@@ -124,7 +323,7 @@ public final class PinyinEngine
   /** Whether [c] can be typed as part of a pinyin input. */
   public static boolean is_input_char(char c)
   {
-    return (c >= 'a' && c <= 'z') || c == '\'';
+    return (c >= 'a' && c <= 'z') || c == '\'' || is_t9_digit(c);
   }
 
   /** Candidates for [input], best first. The first candidate converts the
@@ -143,6 +342,7 @@ public final class PinyinEngine
     double[] best_score = new double[n + 1];
     int[] best_from = new int[n + 1];
     String[] best_text = new String[n + 1];
+    int[] best_entry = new int[n + 1];
     for (int j = 1; j <= n; j++)
       best_score[j] = Double.NEGATIVE_INFINITY;
     best_score[0] = 0.;
@@ -154,11 +354,13 @@ public final class PinyinEngine
       if (input.charAt(i) == '\'')
       {
         relax(best_score, best_from, best_text, i, i + 1, best_score[i], "");
+        best_entry[i + 1] = -1;
         continue;
       }
       // Fallback for characters that can't be converted.
-      relax(best_score, best_from, best_text, i, i + 1,
-          best_score[i] - UNCONVERTED_COST, input.substring(i, i + 1));
+      if (relax(best_score, best_from, best_text, i, i + 1,
+          best_score[i] - UNCONVERTED_COST, input.substring(i, i + 1)))
+        best_entry[i + 1] = -1;
       ArrayList<Edge> edges = new ArrayList<Edge>();
       lookup(tokens, i, i, 0, 0, _dict.count, 0., i == 0, edges);
       if (i == 0)
@@ -166,8 +368,9 @@ public final class PinyinEngine
       for (Edge e : edges)
       {
         double s = sentence_score(e);
-        relax(best_score, best_from, best_text, i, e.end, best_score[i] + s,
-            _dict.words[e.entry]);
+        if (relax(best_score, best_from, best_text, i, e.end,
+              best_score[i] + s, _dict.words[e.entry]))
+          best_entry[e.end] = e.entry;
       }
     }
     // The sentence.
@@ -211,7 +414,70 @@ public final class PinyinEngine
         continue;
       result.add(c);
     }
+    if (has_t9(input) && !result.isEmpty())
+    {
+      Candidate first = result.get(0);
+      if (first.entry >= 0)
+        first.reading = reading(tokens, input, 0, n, first.entry, 0);
+      else
+        first.reading = sentence_reading(tokens, input, best_from, best_entry);
+      if (first.reading == null)
+        first.reading = input;
+    }
     return result;
+  }
+
+  /** The spelling of the best sentence. */
+  String sentence_reading(Token[][] tokens, String input, int[] from,
+      int[] entry)
+  {
+    String r = "";
+    for (int j = input.length(); j > 0; j = from[j])
+    {
+      int i = from[j];
+      String part = null;
+      if (entry[j] >= 0)
+        part = reading(tokens, input, i, j, entry[j], 0);
+      if (part == null)
+        part = input.substring(i, j);
+      if (part.equals("'"))
+        continue;
+      r = r.isEmpty() ? part : part + "'" + r;
+    }
+    return r;
+  }
+
+  /** The spelling of [input[pos..end)] read as the syllables of [entry] from
+      [depth]. Letters typed by the user are kept, digits are replaced by the
+      letters of the matching syllable. [null] if it doesn't match. */
+  String reading(Token[][] tokens, String input, int pos, int end,
+      int entry, int depth)
+  {
+    if (depth == _dict.length(entry))
+      return (pos == end) ? "" : null;
+    while (pos < end && tokens[pos] == null)
+      pos++;
+    if (pos >= end)
+      return null;
+    int id = _dict.syllable(entry, depth);
+    for (Token t : tokens[pos])
+    {
+      if (id < t.lo || id > t.hi || t.end > end)
+        continue;
+      String rest = reading(tokens, input, t.end, end, entry, depth + 1);
+      if (rest == null)
+        continue;
+      String part;
+      if (is_t9_digit(input.charAt(pos)))
+      {
+        String syl = _dict.syllables[id];
+        part = syl.substring(0, Math.min(syl.length(), t.end - pos));
+      }
+      else
+        part = input.substring(pos, t.end);
+      return rest.isEmpty() ? part : part + "'" + rest;
+    }
+    return null;
   }
 
   static boolean better(Candidate a, Candidate b)
@@ -221,15 +487,17 @@ public final class PinyinEngine
     return a.score >= b.score;
   }
 
-  static void relax(double[] score, int[] from, String[] text, int i, int j,
-      double s, String t)
+  static boolean relax(double[] score, int[] from, String[] text, int i,
+      int j, double s, String t)
   {
     if (s > score[j])
     {
       score[j] = s;
       from[j] = i;
       text[j] = t;
+      return true;
     }
+    return false;
   }
 
   double word_score(Edge e)
@@ -325,6 +593,8 @@ public final class PinyinEngine
     char c = input.charAt(pos);
     if (c == '\'')
       return null;
+    if (is_t9_digit(c))
+      return t9_tokens_at(input, pos);
     if (c < 'a' || c > 'z')
       return NO_TOKENS;
     int seg_end = pos;
@@ -379,6 +649,38 @@ public final class PinyinEngine
       }
     }
     return ts.toArray(NO_TOKENS);
+  }
+
+  /** Tokens for digits typed on the 9-key layout. */
+  Token[] t9_tokens_at(String input, int pos)
+  {
+    int seg_end = pos;
+    while (seg_end < input.length() && is_t9_digit(input.charAt(seg_end)))
+      seg_end++;
+    ArrayList<Token> ts = new ArrayList<Token>();
+    int max_len = Math.min(_dict.max_syllable_len, seg_end - pos);
+    for (int len = 1; len <= max_len; len++)
+      add_ranges(ts, _t9_exact.get(input.substring(pos, pos + len)),
+          pos + len, 0.);
+    // Incomplete syllable at the end of the digits.
+    if (seg_end - pos <= _dict.max_syllable_len)
+      add_ranges(ts, _t9_longer.get(input.substring(pos, seg_end)), seg_end,
+          ABBREV_COST);
+    // Abbreviation: a single digit for the syllables starting with one of its
+    // letters.
+    if (seg_end - pos > 1)
+      add_ranges(ts, _t9_longer.get(input.substring(pos, pos + 1)), pos + 1,
+          ABBREV_COST);
+    return ts.toArray(NO_TOKENS);
+  }
+
+  static void add_ranges(ArrayList<Token> ts, int[] ranges, int end,
+      double cost)
+  {
+    if (ranges == null)
+      return;
+    for (int i = 0; i < ranges.length; i += 2)
+      ts.add(new Token(ranges[i], ranges[i + 1], end, cost));
   }
 
   static boolean has_token(List<Token> ts, int id, int end)

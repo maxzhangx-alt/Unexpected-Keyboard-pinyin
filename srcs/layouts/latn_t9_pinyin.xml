@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Chinese Pinyin input on a 9-key (T9) layout.
+
+Each key stands for its letters: type 64426 for "nihao" → 你好. The pinyin
+read from the digits is shown while typing. The spellings for the first
+digits are shown at the start of the candidates bar: pick one to fix it,
+backspace un-fixes it.
+- 分词 separates syllables (like an apostrophe).
+- Digits are on the top-left corner of the keys.
+- Space commits the first candidate, enter commits the pinyin letters.
+-->
+<keyboard name="拼音 Pinyin (9键)" script="latin" ime="pinyin">
+  <row height="1.2">
+    <key width="1.6" c="，" ne="、" se="；"/>
+    <key width="2.4" c="t9_1" nw="1" ne="（" se="）"/>
+    <key width="2.4" c="t9_2" nw="2" ne="“" se="”"/>
+    <key width="2.4" c="t9_3" nw="3" ne="《" se="》"/>
+    <key width="1.6" role="action" c="backspace" ne="delete" w="delete_slider"/>
+  </row>
+  <row height="1.2">
+    <key width="1.6" c="。" ne="……" se="："/>
+    <key width="2.4" c="t9_4" nw="4" ne="【" se="】"/>
+    <key width="2.4" c="t9_5" nw="5" ne="「" se="」"/>
+    <key width="2.4" c="t9_6" nw="6" ne="-" se="——"/>
+    <key width="1.6" c="！" nw="0" ne="～" se="·"/>
+  </row>
+  <row height="1.2">
+    <key width="1.6" c="？" ne="\@" se="\#"/>
+    <key width="2.4" c="t9_7" nw="7" ne="'" se="&quot;"/>
+    <key width="2.4" c="t9_8" nw="8" ne="+" se="="/>
+    <key width="2.4" c="t9_9" nw="9" ne="*" se="/"/>
+    <key width="1.6" role="action" c="switch_numeric"/>
+  </row>
+</keyboard>

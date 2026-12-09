@@ -29,7 +29,8 @@ public final class PinyinComposer
   {
     /** The candidates changed. [candidates] is empty when nothing is being
         composed. */
-    public void pinyin_candidates_changed(List<PinyinEngine.Candidate> candidates);
+    public void pinyin_candidates_changed(List<PinyinEngine.Candidate> candidates,
+        List<String> spellings);
   }
 
   static final String DICT_ASSET = "pinyin/dict.txt";
@@ -48,6 +49,11 @@ public final class PinyinComposer
   final Callback _callback;
   final StringBuilder _input = new StringBuilder();
   List<PinyinEngine.Candidate> _candidates = Collections.emptyList();
+  /** Pinyin spellings for the first digits typed on the 9-key layout. */
+  List<String> _spellings = Collections.emptyList();
+  /** Spellings chosen by the user, as [start, end] positions in [_input].
+      They are read as digits again when removed with backspace. */
+  ArrayList<int[]> _locked = new ArrayList<int[]>();
   long _last_edit_time = 0;
 
   public PinyinComposer(Context ctx, Handler h, Callback cb)
@@ -128,6 +134,21 @@ public final class PinyinComposer
       sent normally. */
   public boolean typed(char c, InputConnection ic)
   {
+    char t9 = PinyinEngine.t9_input(c);
+    if (t9 != 0)
+    {
+      // The separator key isn't consumed when not composing.
+      if (t9 == '\'' && !is_composing())
+        return false;
+      _input.append(t9);
+      update_composing(ic);
+      return true;
+    }
+    else if (c >= '0' && c <= '9')
+    {
+      commit_best(ic);
+      return false;
+    }
     if (PinyinEngine.is_input_char(c) && (c != '\'' || is_composing()))
     {
       _input.append(c);
@@ -144,9 +165,42 @@ public final class PinyinComposer
   {
     if (!is_composing())
       return false;
-    _input.setLength(_input.length() - 1);
+    int n = _input.length();
+    int[] last = _locked.isEmpty() ? null : _locked.get(_locked.size() - 1);
+    if (last != null && last[1] == n)
+    {
+      // Unlock the last chosen spelling, it is read as digits again.
+      _locked.remove(_locked.size() - 1);
+      for (int i = last[0]; i < last[1]; i++)
+        _input.setCharAt(i, PinyinEngine.t9_digit_of(_input.charAt(i)));
+    }
+    else
+      _input.setLength(n - 1);
     update_composing(ic);
     return true;
+  }
+
+  /** The user picked a spelling for the first digits. */
+  public void select_spelling(int index, InputConnection ic)
+  {
+    if (index < 0 || index >= _spellings.size())
+      return;
+    String syl = _spellings.get(index);
+    int p = PinyinEngine.t9_spellings_start(_input.toString());
+    if (p < 0 || p + syl.length() > _input.length())
+      return;
+    _input.replace(p, p + syl.length(), syl);
+    _locked.add(new int[]{ p, p + syl.length() });
+    update_composing(ic);
+  }
+
+  /** The text shown in the editor while composing. Digits typed on the 9-key
+      layout are shown as the letters of the best conversion. */
+  String display_text()
+  {
+    if (!_candidates.isEmpty() && _candidates.get(0).reading != null)
+      return _candidates.get(0).reading;
+    return _input.toString();
   }
 
   /** Commit the best conversion of the whole input. Returns [false] if
@@ -168,8 +222,8 @@ public final class PinyinComposer
   {
     if (!is_composing())
       return false;
-    String raw = _input.toString();
-    _input.setLength(0);
+    String raw = display_text();
+    clear_input();
     mark_edit();
     if (ic != null)
       ic.commitText(raw, 1);
@@ -182,7 +236,7 @@ public final class PinyinComposer
   {
     if (!is_composing())
       return;
-    _input.setLength(0);
+    clear_input();
     mark_edit();
     if (ic != null)
       ic.commitText("", 1);
@@ -201,19 +255,21 @@ public final class PinyinComposer
       engine.learn(c);
       save_learned();
     }
-    _input.delete(0, Math.min(c.consumed, _input.length()));
-    while (_input.length() > 0 && _input.charAt(0) == '\'')
-      _input.deleteCharAt(0);
+    int removed = Math.min(c.consumed, _input.length());
+    while (removed < _input.length() && _input.charAt(removed) == '\'')
+      removed++;
+    _input.delete(0, removed);
+    shift_locked(removed);
     mark_edit();
+    refresh_candidates();
     if (ic != null)
     {
       ic.beginBatchEdit();
       ic.commitText(c.text, 1);
       if (is_composing())
-        ic.setComposingText(_input, 1);
+        ic.setComposingText(display_text(), 1);
       ic.endBatchEdit();
     }
-    refresh_candidates();
   }
 
   /** The user long pressed a candidate to forget it. Returns the candidate
@@ -245,13 +301,13 @@ public final class PinyinComposer
     if (candidates_start < 0)
     {
       // The editor dropped the composition.
-      _input.setLength(0);
+      clear_input();
       refresh_candidates();
     }
     else if (new_sel_start != new_sel_end || new_sel_end != candidates_end)
     {
       // The cursor moved away from the composition. Keep the letters.
-      _input.setLength(0);
+      clear_input();
       if (ic != null)
         ic.finishComposingText();
       refresh_candidates();
@@ -264,7 +320,7 @@ public final class PinyinComposer
   {
     if (!is_composing())
       return;
-    _input.setLength(0);
+    clear_input();
     if (ic != null)
       ic.finishComposingText();
     refresh_candidates();
@@ -272,12 +328,14 @@ public final class PinyinComposer
 
   /** Input when the delete slider started. */
   String _slider_saved = null;
+  ArrayList<int[]> _slider_saved_locked = null;
 
   /** The delete slider started on the composition. Returns the number of
       letters that can be removed. */
   public int slider_start()
   {
     _slider_saved = _input.toString();
+    _slider_saved_locked = new ArrayList<int[]>(_locked);
     return _slider_saved.length();
   }
 
@@ -288,34 +346,54 @@ public final class PinyinComposer
     if (_slider_saved == null)
       return;
     int keep = Math.max(0, _slider_saved.length() - count);
-    _input.setLength(0);
+    clear_input();
     _input.append(_slider_saved, 0, keep);
+    for (int[] l : _slider_saved_locked)
+      if (l[1] <= keep)
+        _locked.add(l);
     update_composing(ic);
   }
 
   public void slider_end()
   {
     _slider_saved = null;
+    _slider_saved_locked = null;
+  }
+
+  void clear_input()
+  {
+    _input.setLength(0);
+    _locked.clear();
+  }
+
+  /** The first [n] characters of the input were removed. */
+  void shift_locked(int n)
+  {
+    ArrayList<int[]> l = new ArrayList<int[]>();
+    for (int[] r : _locked)
+      if (r[0] >= n)
+        l.add(new int[]{ r[0] - n, r[1] - n });
+    _locked = l;
   }
 
   /** Forget the composition without touching the editor. */
   public void reset()
   {
-    _input.setLength(0);
+    clear_input();
     refresh_candidates();
   }
 
   void update_composing(InputConnection ic)
   {
     mark_edit();
+    refresh_candidates();
     if (ic != null)
     {
       if (is_composing())
-        ic.setComposingText(_input, 1);
+        ic.setComposingText(display_text(), 1);
       else
         ic.commitText("", 1);
     }
-    refresh_candidates();
   }
 
   void mark_edit()
@@ -326,6 +404,7 @@ public final class PinyinComposer
   void refresh_candidates()
   {
     PinyinEngine engine = _engine;
+    _spellings = Collections.emptyList();
     if (!is_composing())
       _candidates = Collections.emptyList();
     else if (engine == null)
@@ -335,9 +414,13 @@ public final class PinyinComposer
       juloo.keyboard2.Config conf = juloo.keyboard2.Config.globalConfig();
       if (conf != null && conf.pinyin_fuzzy != null)
         engine.set_options(conf.pinyin_fuzzy, conf.pinyin_correction);
-      _candidates = engine.query(_input.toString(), MAX_CANDIDATES);
+      String input = _input.toString();
+      _candidates = engine.query(input, MAX_CANDIDATES);
+      if (PinyinEngine.has_t9(input))
+        _spellings = engine.t9_spellings(input,
+            _candidates.isEmpty() ? null : _candidates.get(0).reading);
     }
-    _callback.pinyin_candidates_changed(_candidates);
+    _callback.pinyin_candidates_changed(_candidates, _spellings);
   }
 
   void save_learned()

@@ -47,6 +47,22 @@ public class PinyinEngineTest
   }
 
   @Test
+  public void t9()
+  {
+    first("64426", "你好");
+    first("94664486", "中国");
+    first("943943", "这些");
+    contains("943943", "谢谢");
+    contains("94'26", "西安");
+    first("xi26", "西安");
+    assertEquals("ni'hao", q("64426").get(0).reading);
+    assertNull(q("nihao").get(0).reading);
+    assertEquals("zhe", // The spelling of the first candidate, 这
+        engine.t9_spellings("943", q("943").get(0).reading).get(0));
+    assertTrue(engine.t9_spellings("943", null).contains("zhe"));
+  }
+
+  @Test
   public void words()
   {
     first("nihao", "你好");

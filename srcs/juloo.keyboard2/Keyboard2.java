@@ -226,6 +226,11 @@ public class Keyboard2 extends InputMethodService
       {
         show_pinyin_grid(!_pinyin_grid_shown);
       }
+
+      public void pinyin_spelling_selected(int index)
+      {
+        _keyeventhandler.pinyin_spelling_selected(index);
+      }
     };
     _pinyin_candidates_view.set_listener(l);
     _pinyin_candidates_grid.set_listener(l);
@@ -746,10 +751,11 @@ public class Keyboard2 extends InputMethodService
       return Keyboard2.this;
     }
 
-    public void set_pinyin_candidates(List<PinyinEngine.Candidate> candidates)
+    public void set_pinyin_candidates(List<PinyinEngine.Candidate> candidates,
+        List<String> spellings)
     {
       _pinyin_candidates = candidates;
-      _pinyin_candidates_view.set_candidates(candidates);
+      _pinyin_candidates_view.set_candidates(candidates, spellings);
       if (candidates.isEmpty())
         show_pinyin_grid(false);
       else if (_pinyin_grid_shown && !_grid_phrases)

@@ -56,9 +56,10 @@ public final class KeyEventHandler
     _typedword = new CurrentlyTypedWord(handler, this);
     _pinyin = new PinyinComposer(recv.get_context(), handler,
         new PinyinComposer.Callback() {
-          public void pinyin_candidates_changed(List<PinyinEngine.Candidate> c)
+          public void pinyin_candidates_changed(List<PinyinEngine.Candidate> c,
+              List<String> spellings)
           {
-            _recv.set_pinyin_candidates(c);
+            _recv.set_pinyin_candidates(c, spellings);
           }
         });
   }
@@ -114,6 +115,12 @@ public final class KeyEventHandler
   public PinyinEngine.Candidate pinyin_forget(int index, boolean[] was_learned)
   {
     return _pinyin.forget(index, was_learned);
+  }
+
+  /** A pinyin spelling was picked, on the 9-key layout. */
+  public void pinyin_spelling_selected(int index)
+  {
+    _pinyin.select_spelling(index, _recv.getCurrentInputConnection());
   }
 
   /** A candidate was picked in the pinyin candidates view. */
@@ -187,7 +194,7 @@ public final class KeyEventHandler
     }
     switch (key.getKind())
     {
-      case Char: send_text(String.valueOf(key.getChar())); break;
+      case Char: send_text(String.valueOf(t9_fallback(key.getChar()))); break;
       case String: send_text(key.getString()); break;
       case Event: _recv.handle_event_key(key.getEvent()); break;
       case Keyevent: send_key_down_up(key.getKeyevent()); break;
@@ -200,6 +207,13 @@ public final class KeyEventHandler
     }
     update_meta_state(old_mods);
     _last_action = _next_last_action;
+  }
+
+  /** The keys of the 9-key layout type their digit when not converted. */
+  static char t9_fallback(char c)
+  {
+    int d = c - PinyinEngine.T9_KEY_BASE;
+    return (d >= 1 && d <= 9) ? (char)('0' + d) : c;
   }
 
   /** Handle a key while in pinyin mode. Returns [true] if the key was
@@ -795,7 +809,8 @@ public final class KeyEventHandler
     public InputConnection getCurrentInputConnection();
     public Handler getHandler();
     public Context get_context();
-    public void set_pinyin_candidates(List<PinyinEngine.Candidate> candidates);
+    public void set_pinyin_candidates(List<PinyinEngine.Candidate> candidates,
+        List<String> spellings);
   }
 
   class Autocapitalisation_callback implements Autocapitalisation.Callback

@@ -31,4 +31,8 @@ latn_qwerty_pinyin: Layout includes some ASCII punctuation but not all, missing:
 latn_qwertz_cz_multifunctional: Layout includes some ASCII punctuation but not all, missing: `
 latn_qwertz_sk: Layout includes some ASCII punctuation but not all, missing: `
 latn_qzerty_it: Layout includes some ASCII punctuation but not all, missing: #, $, \, `, ~
+latn_t9_pinyin: Layout includes some ASCII punctuation but not all, missing: !, $, %, &, (, ), ,, ., :, ;, <, >, ?, [, \, ], ^, _, `, {, |, }, ~
+latn_t9_pinyin: Missing important key, missing: loc capslock, shift
+latn_t9_pinyin: Missing programming keys, missing: loc esc, loc tab
+latn_t9_pinyin: Layout contains keys present in the bottom row, unexpected: switch_numeric
 urdu_phonetic_ur: Layout includes some ASCII punctuation but not all, missing: <, >, ?, `, |, ~

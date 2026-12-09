@@ -652,6 +652,16 @@ public final class KeyValue implements Comparable<KeyValue>
       case "switch_forward": return eventKey(0xE013, Event.SWITCH_FORWARD, FLAG_SMALLER_FONT);
       case "switch_backward": return eventKey(0xE014, Event.SWITCH_BACKWARD, FLAG_SMALLER_FONT);
       case "phrases": return eventKey("常用", Event.SWITCH_PHRASES, FLAG_SMALLER_FONT);
+      /* Keys of the 9-key pinyin layout, see [PinyinEngine.t9_input]. */
+      case "t9_1": return makeCharKey('\uE101', "分词", FLAG_SMALLER_FONT);
+      case "t9_2": return makeCharKey('\uE102', "ABC", 0);
+      case "t9_3": return makeCharKey('\uE103', "DEF", 0);
+      case "t9_4": return makeCharKey('\uE104', "GHI", 0);
+      case "t9_5": return makeCharKey('\uE105', "JKL", 0);
+      case "t9_6": return makeCharKey('\uE106', "MNO", 0);
+      case "t9_7": return makeCharKey('\uE107', "PQRS", 0);
+      case "t9_8": return makeCharKey('\uE108', "TUV", 0);
+      case "t9_9": return makeCharKey('\uE109', "WXYZ", 0);
       case "switch_pinyin": return eventKey("中/英", Event.SWITCH_PINYIN, FLAG_SMALLER_FONT);
       case "switch_greekmath": return eventKey("πλ∇¬", Event.SWITCH_GREEKMATH, FLAG_SMALLER_FONT);
       case "change_method": return CHANGE_METHOD;

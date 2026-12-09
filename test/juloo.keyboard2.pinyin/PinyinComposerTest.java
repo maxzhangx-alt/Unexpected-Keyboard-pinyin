@@ -64,6 +64,7 @@ public class PinyinComposerTest
   InputConnection ic;
   PinyinComposer composer;
   List<PinyinEngine.Candidate> candidates;
+  List<String> spellings;
 
   @Before
   public void setUp() throws Exception
@@ -80,9 +81,11 @@ public class PinyinComposerTest
     // No context and no handler: the dictionary is already loaded.
     composer = new PinyinComposer(null, null,
         new PinyinComposer.Callback() {
-          public void pinyin_candidates_changed(List<PinyinEngine.Candidate> c)
+          public void pinyin_candidates_changed(List<PinyinEngine.Candidate> c,
+              List<String> s)
           {
             candidates = c;
+            spellings = s;
           }
         });
   }
@@ -158,6 +161,52 @@ public class PinyinComposerTest
     assertFalse(composer.typed('\'', ic)); // Not composing: typed normally
     type("xi'an");
     assertEquals("西安", candidates.get(0).text);
+  }
+
+  /** Type digits on the 9-key layout. */
+  void type_t9(String digits)
+  {
+    for (char d : digits.toCharArray())
+      assertTrue(composer.typed(
+            (char)(PinyinEngine.T9_KEY_BASE + (d - '0')), ic));
+  }
+
+  @Test
+  public void t9_input()
+  {
+    type_t9("64426");
+    assertEquals("ni'hao", editor.composing());
+    assertEquals("你好", candidates.get(0).text);
+    assertTrue(composer.commit_best(ic));
+    assertEquals("你好", editor.text.toString());
+    // Digits from the number keys are not converted.
+    assertFalse(composer.typed('2', ic));
+    // The separator key isn't consumed when not composing.
+    assertFalse(composer.typed((char)(PinyinEngine.T9_KEY_BASE + 1), ic));
+  }
+
+  @Test
+  public void t9_spellings()
+  {
+    type_t9("9426");
+    assertEquals("xiao", editor.composing());
+    assertEquals("xiao", spellings.get(0));
+    int xi = spellings.indexOf("xi");
+    assertTrue(xi > 0);
+    composer.select_spelling(xi, ic);
+    assertEquals("xi'an", editor.composing());
+    assertEquals("西安", candidates.get(0).text);
+    assertEquals(PinyinEngine.t9_spellings_start("xi26"), 2);
+    // Backspace un-fixes the spelling once nothing follows it.
+    composer.backspace(ic);
+    composer.backspace(ic);
+    assertEquals(1, composer._locked.size());
+    composer.backspace(ic);
+    assertTrue(composer._locked.isEmpty());
+    assertEquals("94", composer._input.toString());
+    // Enter commits the pinyin, not the digits.
+    assertTrue(composer.commit_raw(ic));
+    assertTrue(editor.text.toString().matches("[a-z]+"));
   }
 
   @Test
