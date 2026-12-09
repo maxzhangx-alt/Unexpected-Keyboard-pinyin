@@ -765,6 +765,8 @@ public final class KeyValue implements Comparable<KeyValue>
       case "selection_cancel": return editingKey("Esc", Editing.SELECTION_CANCEL, FLAG_SMALLER_FONT | FLAG_SPECIAL);
       case "selection_cursor_left": return sliderKey(Slider.Selection_cursor_left, -1); // Move the left side of the selection
       case "selection_cursor_right": return sliderKey(Slider.Selection_cursor_right, 1);
+      // Not in the special font, drawn with the regular font.
+      case "cursor_joystick": return new KeyValue(Slider.Joystick, Kind.Slider, 1, FLAG_SPECIAL | FLAG_SECONDARY);
       case "delete_slider": return sliderKey(Slider.Delete_left, 1); // Select text to the left while sliding, delete it when released
       // These keys are not used
       case "replaceText": return editingKey("repl", Editing.REPLACE, FLAG_SPECIAL | FLAG_SMALLER_FONT);
@@ -876,7 +878,9 @@ public final class KeyValue implements Comparable<KeyValue>
     Cursor_down(0xE007, true),
     Selection_cursor_left(0xE008, false),
     Selection_cursor_right(0xE006, false),
-    Delete_left(0xE011, false);
+    Delete_left(0xE011, false),
+    /** Moves the cursor like a joystick after a long press, see [Pointers]. */
+    Joystick(0x2725, false);
 
     final String symbol;
     final boolean vertical;

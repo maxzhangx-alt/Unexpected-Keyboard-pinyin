@@ -236,6 +236,8 @@ public final class KeyEventHandler
         // The delete slider edits the composition.
         if (key.getSlider() == KeyValue.Slider.Delete_left)
           return false;
+        if (key.getSlider() == KeyValue.Slider.Joystick)
+          return true; // Tapping the joystick does nothing.
         _pinyin.commit_raw(ic);
         return false;
       default:
@@ -461,6 +463,7 @@ public final class KeyEventHandler
       case Selection_cursor_left: move_cursor_sel(r, true, key_down); break;
       case Selection_cursor_right: move_cursor_sel(r, false, key_down); break;
       case Delete_left: handle_delete_slider(r, key_down); break;
+      case Joystick: break; // Movements are sent as other sliders.
     }
   }
 

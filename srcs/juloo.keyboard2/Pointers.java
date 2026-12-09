@@ -140,6 +140,13 @@ public final class Pointers implements Handler.Callback
     Pointer ptr = getPtr(pointerId);
     if (ptr == null)
       return;
+    if (ptr.joystick != null)
+    {
+      ptr.joystick.stop();
+      removePtr(ptr);
+      _handler.onPointerFlagsChanged(false);
+      return;
+    }
     if (ptr.hasFlagsAny(FLAG_P_SLIDING))
     {
       clearLatched();
@@ -265,6 +272,12 @@ public final class Pointers implements Handler.Callback
     Pointer ptr = getPtr(pointerId);
     if (ptr == null)
       return;
+    if (ptr.joystick != null)
+    {
+      ptr.joystick.x = x;
+      ptr.joystick.y = y;
+      return;
+    }
     if (ptr.hasFlagsAny(FLAG_P_SLIDING))
     {
       ptr.sliding.onTouchMove(ptr, x, y);
@@ -431,6 +444,16 @@ public final class Pointers implements Handler.Callback
   /** A pointer is long pressing. */
   private void handleLongPress(Pointer ptr)
   {
+    // Holding the joystick key without moving starts the joystick.
+    if (ptr.gesture == null && ptr.value != null
+        && ptr.value.getKind() == KeyValue.Kind.Slider
+        && ptr.value.getSlider() == KeyValue.Slider.Joystick)
+    {
+      ptr.flags |= FLAG_P_SLIDING;
+      ptr.joystick = new Joystick(ptr);
+      _handler.onPointerFlagsChanged(true); // Vibrate
+      return;
+    }
     // Long press toggle lock on modifiers
     if ((ptr.flags & FLAG_P_LATCHABLE) != 0)
     {
@@ -556,6 +579,8 @@ public final class Pointers implements Handler.Callback
     public int timeoutWhat;
     /** [null] when not in sliding mode. */
     public Sliding sliding;
+    /** [null] when not in joystick mode. */
+    public Joystick joystick;
 
     public Pointer(int p, KeyboardData.Key k, KeyValue v, float x, float y, Modifiers m, int f)
     {
@@ -574,6 +599,81 @@ public final class Pointers implements Handler.Callback
     public boolean hasFlagsAny(int has)
     {
       return ((flags & has) != 0);
+    }
+  }
+
+  /** Move the cursor continuously in the direction of the pointer relative
+      to where the key was pressed. The speed increases with the distance. */
+  public final class Joystick implements Runnable
+  {
+    static final long TICK_MS = 30;
+    /** Movements per second, at the minimum and maximum. */
+    static final float MIN_RATE = 4.f;
+    static final float MAX_RATE = 40.f;
+    /** Movements per second per [swipe_dist_px] of distance. */
+    static final float RATE_PER_DIST = 8.f;
+
+    final Pointer ptr;
+    final float origin_x;
+    final float origin_y;
+    /** Current position of the pointer. */
+    float x;
+    float y;
+    /** Accumulated movement, sent when it reaches 1. */
+    float acc = 0.f;
+    /** Whether the last movement was horizontal. */
+    boolean horizontal = true;
+    boolean stopped = false;
+
+    Joystick(Pointer p)
+    {
+      ptr = p;
+      origin_x = x = p.downX;
+      origin_y = y = p.downY;
+      _longpress_handler.postDelayed(this, TICK_MS);
+    }
+
+    void stop()
+    {
+      stopped = true;
+      _longpress_handler.removeCallbacks(this);
+    }
+
+    @Override
+    public void run()
+    {
+      if (stopped || !_ptrs.contains(ptr))
+        return;
+      float dx = x - origin_x;
+      float dy = y - origin_y;
+      boolean h = Math.abs(dx) >= Math.abs(dy);
+      float d = h ? dx : dy;
+      float dead = _config.swipe_dist_px;
+      if (h != horizontal)
+      {
+        horizontal = h;
+        acc = 0.f;
+      }
+      if (Math.abs(d) > dead)
+      {
+        float excess = (Math.abs(d) - dead) / dead;
+        float rate = Math.min(MAX_RATE, MIN_RATE + RATE_PER_DIST * excess);
+        acc += rate * TICK_MS / 1000.f;
+        int n = (int)acc;
+        if (n > 0)
+        {
+          acc -= n;
+          if (d < 0)
+            n = -n;
+          KeyValue.Slider s = h ? KeyValue.Slider.Cursor_right
+            : KeyValue.Slider.Cursor_down;
+          _handler.onPointerHold(KeyValue.sliderKey(s, n), ptr.modifiers,
+              VibratorCompat.Mode.NONE);
+        }
+      }
+      else
+        acc = 0.f;
+      _longpress_handler.postDelayed(this, TICK_MS);
     }
   }
 
