@@ -94,7 +94,7 @@
     <string name="key_editor_special">(special)</string>
     <string name="key_editor_reset_key">Reset</string>
     <string name="pref_key_style_e_material">Material: rounded, no borders, softer corner labels</string>
-    <string name="pref_key_style_e_classic">Classic: as defined by the theme</string>
+    <string name="pref_key_style_e_classic">Classic: as defined by the theme, custom borders apply</string>
     <string name="pref_key_style_e_pill">Pill: fully rounded keys</string>
     <string name="pref_key_style_e_square">Square: flat keys with sharp corners</string>
     <string name="pref_key_style_e_outline">Outline: thin border, no fill</string>

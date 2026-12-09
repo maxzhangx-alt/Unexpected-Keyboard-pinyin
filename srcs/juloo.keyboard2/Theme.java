@@ -184,9 +184,9 @@ public class Theme
       public Key(Theme theme, Config config, float keyWidth, boolean activated,
           KeyboardData.Key.Role role)
       {
-        // Key style, applied on top of the theme. Custom borders take
-        // precedence.
-        String style = config.borderConfig ? "classic" : config.key_style;
+        // Key style, applied on top of the theme. Custom borders only apply
+        // to the classic style.
+        String style = (config.key_style == null) ? "material" : config.key_style;
         float dp = config.dp;
         switch (style)
         {
