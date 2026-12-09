@@ -232,6 +232,12 @@ public final class KeyEventHandler
       case Compose_pending:
       case Macro: // Keys of the macro are handled individually.
         return false;
+      case Slider:
+        // The delete slider edits the composition.
+        if (key.getSlider() == KeyValue.Slider.Delete_left)
+          return false;
+        _pinyin.commit_raw(ic);
+        return false;
       default:
         _pinyin.commit_raw(ic);
         return false;
@@ -454,7 +460,71 @@ public final class KeyEventHandler
       case Cursor_down: move_cursor_vertical(r); break;
       case Selection_cursor_left: move_cursor_sel(r, true, key_down); break;
       case Selection_cursor_right: move_cursor_sel(r, false, key_down); break;
+      case Delete_left: handle_delete_slider(r, key_down); break;
     }
+  }
+
+  /** State of the delete slider: text before [_del_anchor] is selected,
+      [_del_extent] characters long. [_del_anchor] is [-1] when the slider
+      operates on the pinyin composition. */
+  int _del_anchor = -1;
+  int _del_extent = 0;
+  int _del_max = 0;
+
+  /** Sliding left from backspace selects text, sliding back unselects it.
+      The selection is deleted when the slider is released, signaled by
+      [r == 0]. While composing pinyin, letters are removed instead. */
+  void handle_delete_slider(int r, boolean key_down)
+  {
+    InputConnection conn = _recv.getCurrentInputConnection();
+    if (conn == null)
+      return;
+    if (key_down)
+    {
+      _del_extent = 0;
+      _del_anchor = -1;
+      if (_pinyin_mode && _pinyin.is_composing())
+        _del_max = _pinyin.slider_start();
+      else
+      {
+        ExtractedText et = get_cursor_pos(conn);
+        if (et == null || !can_set_selection(conn))
+        {
+          // Fallback: delete one character at a time.
+          _del_max = 0;
+          if (r > 0)
+            send_key_down_up_repeat(KeyEvent.KEYCODE_DEL, r);
+          return;
+        }
+        int s = Math.min(et.selectionStart, et.selectionEnd);
+        _del_anchor = Math.max(et.selectionStart, et.selectionEnd);
+        _del_max = _del_anchor;
+        _del_extent = _del_anchor - s;
+      }
+    }
+    else if (r == 0) // Released
+    {
+      if (_del_anchor < 0)
+        _pinyin.slider_end();
+      else if (_del_extent > 0)
+        conn.commitText("", 1);
+      _del_anchor = -1;
+      _del_extent = 0;
+      _del_max = 0;
+      return;
+    }
+    else if (_del_max == 0 && _del_anchor < 0 && !_pinyin.is_composing())
+    {
+      // Fallback mode
+      if (r > 0)
+        send_key_down_up_repeat(KeyEvent.KEYCODE_DEL, r);
+      return;
+    }
+    _del_extent = Math.max(0, Math.min(_del_max, _del_extent + r));
+    if (_del_anchor < 0)
+      _pinyin.slider_set(_del_extent, conn);
+    else
+      conn.setSelection(_del_anchor - _del_extent, _del_anchor);
   }
 
   void handle_stateful(KeyValue.Stateful st)

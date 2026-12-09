@@ -666,6 +666,9 @@ public final class Pointers implements Handler.Callback
     public void onTouchUp(Pointer ptr)
     {
       removePtr(ptr);
+      // The delete slider acts when released, signaled by a repeat of 0.
+      if (slider == KeyValue.Slider.Delete_left)
+        _handler.onPointerUp(KeyValue.sliderKey(slider, 0), ptr.modifiers);
       _handler.onPointerFlagsChanged(false);
     }
 

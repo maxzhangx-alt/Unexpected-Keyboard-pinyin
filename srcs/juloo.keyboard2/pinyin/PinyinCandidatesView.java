@@ -13,41 +13,77 @@ import java.util.List;
 import juloo.keyboard2.Config;
 import juloo.keyboard2.R;
 
-/** A scrollable row of Chinese candidates. */
-public class PinyinCandidatesView extends HorizontalScrollView
+/** A scrollable row of Chinese candidates, with a button on the right to
+    show every candidates in a grid ([PinyinCandidatesGrid]). */
+public class PinyinCandidatesView extends LinearLayout
 {
-  public static interface OnSelect
+  public static interface Listener
   {
     public void pinyin_candidate_selected(int index);
+    /** The expand button was pressed. */
+    public void pinyin_toggle_grid();
   }
 
+  /** Height of the bar relative to a keyboard row. */
+  static final float BAR_HEIGHT_RATIO = 0.7f;
+
+  HorizontalScrollView _scroll;
   LinearLayout _row;
   TextView _hint;
+  TextView _expand;
   final ArrayList<TextView> _items = new ArrayList<TextView>();
-  OnSelect _on_select = null;
+  Listener _listener = null;
   float _text_size = 0f;
+  int _bar_height = 0;
 
   public PinyinCandidatesView(Context context, AttributeSet attrs)
   {
     super(context, attrs);
-    setHorizontalScrollBarEnabled(false);
-    setFillViewport(true);
+    setOrientation(HORIZONTAL);
+    _scroll = new HorizontalScrollView(context);
+    _scroll.setHorizontalScrollBarEnabled(false);
+    _scroll.setFillViewport(true);
+    addView(_scroll, new LinearLayout.LayoutParams(0,
+          ViewGroup.LayoutParams.MATCH_PARENT, 1f));
     _row = new LinearLayout(context);
-    _row.setOrientation(LinearLayout.HORIZONTAL);
-    addView(_row, new ViewGroup.LayoutParams(
+    _row.setOrientation(HORIZONTAL);
+    _scroll.addView(_row, new ViewGroup.LayoutParams(
           ViewGroup.LayoutParams.WRAP_CONTENT,
           ViewGroup.LayoutParams.MATCH_PARENT));
-    _hint = (TextView)View.inflate(context, R.layout.pinyin_candidate, null);
+    _hint = inflate_item(context);
     _hint.setText(R.string.pinyin_candidates_hint);
     _hint.setBackground(null);
     _hint.setAlpha(0.5f);
     _row.addView(_hint, item_layout_params());
+    _expand = inflate_item(context);
+    _expand.setText(EXPAND);
+    _expand.setOnClickListener(new View.OnClickListener() {
+      public void onClick(View _v)
+      {
+        if (_listener != null)
+          _listener.pinyin_toggle_grid();
+      }
+    });
+    _expand.setVisibility(View.GONE);
+    addView(_expand, item_layout_params());
   }
 
-  public void set_on_select(OnSelect l)
+  static final String EXPAND = "▼";
+  static final String COLLAPSE = "▲";
+
+  public void set_listener(Listener l)
   {
-    _on_select = l;
+    _listener = l;
   }
+
+  /** Change the expand button to reflect whether the grid is shown. */
+  public void set_grid_shown(boolean shown)
+  {
+    _expand.setText(shown ? COLLAPSE : EXPAND);
+  }
+
+  public int bar_height() { return _bar_height; }
+  public float text_size() { return _text_size; }
 
   public void set_candidates(List<PinyinEngine.Candidate> candidates)
   {
@@ -66,34 +102,41 @@ public class PinyinCandidatesView extends HorizontalScrollView
         v.setVisibility(View.GONE);
     }
     _hint.setVisibility(n == 0 ? View.VISIBLE : View.GONE);
-    scrollTo(0, 0);
+    _expand.setVisibility(n > 1 ? View.VISIBLE : View.GONE);
+    _scroll.scrollTo(0, 0);
   }
 
-  /** Make the row about as high as a keyboard row. */
   public void refresh_config(Config config)
   {
     float row_height =
       config.keyboard_rows_height_pixels * (1 - config.key_vertical_margin);
+    _bar_height = (int)(row_height * BAR_HEIGHT_RATIO);
     ViewGroup.LayoutParams p = getLayoutParams();
-    p.height = (int)row_height;
+    p.height = _bar_height;
     setLayoutParams(p);
     _text_size = row_height * config.characterSize * config.labelTextSize;
     _hint.setTextSize(TypedValue.COMPLEX_UNIT_PX, _text_size * 0.8f);
+    _expand.setTextSize(TypedValue.COMPLEX_UNIT_PX, _text_size * 0.6f);
     for (TextView v : _items)
       v.setTextSize(TypedValue.COMPLEX_UNIT_PX, _text_size);
+  }
+
+  static TextView inflate_item(Context ctx)
+  {
+    return (TextView)View.inflate(ctx, R.layout.pinyin_candidate, null);
   }
 
   void add_item_view()
   {
     final int index = _items.size();
-    TextView v = (TextView)View.inflate(getContext(), R.layout.pinyin_candidate, null);
+    TextView v = inflate_item(getContext());
     if (_text_size > 0f)
       v.setTextSize(TypedValue.COMPLEX_UNIT_PX, _text_size);
     v.setOnClickListener(new View.OnClickListener() {
       public void onClick(View _v)
       {
-        if (_on_select != null)
-          _on_select.pinyin_candidate_selected(index);
+        if (_listener != null)
+          _listener.pinyin_candidate_selected(index);
       }
     });
     _items.add(v);
@@ -102,13 +145,11 @@ public class PinyinCandidatesView extends HorizontalScrollView
 
   LinearLayout.LayoutParams item_layout_params()
   {
-    int gap = getResources().getDimensionPixelSize(R.dimen.candidates_gap);
-    int margin_v =
-      getResources().getDimensionPixelSize(R.dimen.candidates_margin_vertical);
+    int gap = getResources().getDimensionPixelSize(R.dimen.candidates_gap) / 2;
     LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(
         ViewGroup.LayoutParams.WRAP_CONTENT,
         ViewGroup.LayoutParams.MATCH_PARENT);
-    p.setMargins(gap, margin_v, 0, margin_v);
+    p.setMargins(gap, 0, 0, 0);
     return p;
   }
 }

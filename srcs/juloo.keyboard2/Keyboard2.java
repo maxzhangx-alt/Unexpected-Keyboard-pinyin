@@ -29,6 +29,7 @@ import juloo.cdict.Cdict;
 import juloo.keyboard2.dict.Dictionaries;
 import juloo.keyboard2.dict.DictionariesActivity;
 import juloo.keyboard2.dict.DictionarySwitcher;
+import juloo.keyboard2.pinyin.PinyinCandidatesGrid;
 import juloo.keyboard2.pinyin.PinyinCandidatesView;
 import juloo.keyboard2.pinyin.PinyinComposer;
 import juloo.keyboard2.pinyin.PinyinEngine;
@@ -44,6 +45,12 @@ public class Keyboard2 extends InputMethodService
   private Keyboard2View _keyboard_layout_view;
   private CandidatesView _candidates_view;
   private PinyinCandidatesView _pinyin_candidates_view;
+  /** Shown in place of the keyboard when the candidates are expanded. */
+  private PinyinCandidatesGrid _pinyin_candidates_grid;
+  private boolean _pinyin_grid_shown = false;
+  private List<PinyinEngine.Candidate> _pinyin_candidates = new ArrayList<PinyinEngine.Candidate>();
+  /** Last non-pinyin layout used, for [SWITCH_PINYIN]. */
+  private int _last_non_pinyin_layout = -1;
   /** Whether the current editor accepts pinyin input. */
   private boolean _pinyin_allowed = false;
   private Suggestions _suggestions;
@@ -179,8 +186,84 @@ public class Keyboard2 extends InputMethodService
     _keyboard_layout_view = (Keyboard2View)_keyboard_container_view.findViewById(R.id.keyboard_view);
     _candidates_view = (CandidatesView)_keyboard_container_view.findViewById(R.id.candidates_view);
     _pinyin_candidates_view = (PinyinCandidatesView)_keyboard_container_view.findViewById(R.id.pinyin_candidates_view);
-    _pinyin_candidates_view.set_on_select(
-        i -> _keyeventhandler.pinyin_candidate_selected(i));
+    _pinyin_candidates_grid = (PinyinCandidatesGrid)_keyboard_container_view.findViewById(R.id.pinyin_candidates_grid);
+    PinyinCandidatesView.Listener l = new PinyinCandidatesView.Listener() {
+      public void pinyin_candidate_selected(int index)
+      {
+        show_pinyin_grid(false);
+        _keyeventhandler.pinyin_candidate_selected(index);
+      }
+
+      public void pinyin_toggle_grid()
+      {
+        show_pinyin_grid(!_pinyin_grid_shown);
+      }
+    };
+    _pinyin_candidates_view.set_listener(l);
+    _pinyin_candidates_grid.set_listener(l);
+    _pinyin_grid_shown = false;
+  }
+
+  /** Show every pinyin candidates in place of the keyboard. */
+  void show_pinyin_grid(boolean show)
+  {
+    if (show == _pinyin_grid_shown)
+      return;
+    if (show)
+    {
+      if (_pinyin_candidates.isEmpty())
+        return;
+      ViewGroup.LayoutParams p = _pinyin_candidates_grid.getLayoutParams();
+      p.height = Math.max(_keyboard_layout_view.getHeight(),
+          _pinyin_candidates_view.bar_height() * 4);
+      _pinyin_candidates_grid.setLayoutParams(p);
+      _pinyin_candidates_grid.set_candidates(_pinyin_candidates,
+          _pinyin_candidates_view.bar_height(),
+          _pinyin_candidates_view.text_size());
+      _keyboard_layout_view.setVisibility(View.GONE);
+      _pinyin_candidates_grid.setVisibility(View.VISIBLE);
+    }
+    else
+    {
+      _pinyin_candidates_grid.setVisibility(View.GONE);
+      _keyboard_layout_view.setVisibility(View.VISIBLE);
+    }
+    _pinyin_grid_shown = show;
+    _pinyin_candidates_view.set_grid_shown(show);
+  }
+
+  boolean is_pinyin_layout(int i)
+  {
+    if (i < 0 || i >= _config.layouts.size())
+      return false;
+    KeyboardData l = _config.layouts.get(i);
+    return l != null && "pinyin".equals(l.ime);
+  }
+
+  /** Switch between the pinyin layout and the last other layout. */
+  void toggle_pinyin_layout()
+  {
+    int cur = _config.get_current_layout();
+    int n = _config.layouts.size();
+    boolean to_pinyin = !is_pinyin_layout(cur);
+    int target = -1;
+    if (!to_pinyin && _last_non_pinyin_layout >= 0
+        && _last_non_pinyin_layout < n
+        && !is_pinyin_layout(_last_non_pinyin_layout))
+      target = _last_non_pinyin_layout;
+    else
+      for (int i = 1; i <= n && target < 0; i++)
+      {
+        int j = (cur + i) % n;
+        if (is_pinyin_layout(j) == to_pinyin)
+          target = j;
+      }
+    if (to_pinyin)
+      _last_non_pinyin_layout = cur;
+    if (target < 0)
+      incrTextLayout(1);
+    else
+      setTextLayout(target);
   }
 
   InputMethodManager get_imm()
@@ -237,6 +320,7 @@ public class Keyboard2 extends InputMethodService
       return;
     }
     _pinyin_candidates_view.setVisibility(View.GONE);
+    show_pinyin_grid(false);
     boolean should_show =
       _config.suggestions_enabled
       && _config.editor_config.should_show_candidates_view
@@ -406,6 +490,7 @@ public class Keyboard2 extends InputMethodService
   {
     super.onFinishInputView(finishingInput);
     _keyeventhandler.finished();
+    show_pinyin_grid(false);
     _keyboard_layout_view.reset();
   }
 
@@ -524,6 +609,10 @@ public class Keyboard2 extends InputMethodService
           incrTextLayout(1);
           break;
 
+        case SWITCH_PINYIN:
+          toggle_pinyin_layout();
+          break;
+
         case SWITCH_BACKWARD:
           incrTextLayout(-1);
           break;
@@ -589,7 +678,14 @@ public class Keyboard2 extends InputMethodService
 
     public void set_pinyin_candidates(List<PinyinEngine.Candidate> candidates)
     {
+      _pinyin_candidates = candidates;
       _pinyin_candidates_view.set_candidates(candidates);
+      if (candidates.isEmpty())
+        show_pinyin_grid(false);
+      else if (_pinyin_grid_shown)
+        _pinyin_candidates_grid.set_candidates(candidates,
+            _pinyin_candidates_view.bar_height(),
+            _pinyin_candidates_view.text_size());
     }
 
     public void set_suggestions(Suggestions suggestions)

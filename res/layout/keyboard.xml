@@ -10,4 +10,5 @@
   </juloo.keyboard2.suggestions.CandidatesView>
   <juloo.keyboard2.pinyin.PinyinCandidatesView android:id="@+id/pinyin_candidates_view" style="@style/pinyin_candidates_view"/>
   <juloo.keyboard2.Keyboard2View android:id="@+id/keyboard_view" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+  <juloo.keyboard2.pinyin.PinyinCandidatesGrid android:id="@+id/pinyin_candidates_grid" style="@style/pinyin_candidates_view"/>
 </LinearLayout>

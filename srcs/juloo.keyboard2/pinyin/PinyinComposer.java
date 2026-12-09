@@ -253,6 +253,34 @@ public final class PinyinComposer
     refresh_candidates();
   }
 
+  /** Input when the delete slider started. */
+  String _slider_saved = null;
+
+  /** The delete slider started on the composition. Returns the number of
+      letters that can be removed. */
+  public int slider_start()
+  {
+    _slider_saved = _input.toString();
+    return _slider_saved.length();
+  }
+
+  /** Remove [count] letters from the end of the input as it was when the
+      slider started. */
+  public void slider_set(int count, InputConnection ic)
+  {
+    if (_slider_saved == null)
+      return;
+    int keep = Math.max(0, _slider_saved.length() - count);
+    _input.setLength(0);
+    _input.append(_slider_saved, 0, keep);
+    update_composing(ic);
+  }
+
+  public void slider_end()
+  {
+    _slider_saved = null;
+  }
+
   /** Forget the composition without touching the editor. */
   public void reset()
   {

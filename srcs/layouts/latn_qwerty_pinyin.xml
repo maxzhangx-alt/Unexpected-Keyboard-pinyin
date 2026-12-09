@@ -10,16 +10,17 @@ Chinese characters, shown in the candidates bar above the keyboard.
 - An apostrophe separates syllables: xi'an.
 - Initials can be used as abbreviations: zg → 中国.
 
-The corners hold full-width Chinese punctuation. Swipe the space bar to switch
-to another layout. Custom layouts can use the 'ime="pinyin"' attribute too.
+The corners hold full-width Chinese punctuation. Swipe the space bar or use
+the 中/英 key (top-left of fn) to switch to another layout. Slide left from
+backspace to select text, slide back to unselect, release to delete. Custom layouts can use the 'ime="pinyin"' attribute too.
 -->
 <keyboard name="拼音 Pinyin (QWERTY)" script="latin" ime="pinyin">
   <row>
-    <key c="q" ne="1" se="loc esc"/>
-    <key c="w" nw="～" ne="2" sw="\@"/>
-    <key c="e" nw="！" ne="3" sw="\#"/>
-    <key c="r" ne="4" sw="¥"/>
-    <key c="t" ne="5" sw="%"/>
+    <key c="q" nw="1" se="loc esc"/>
+    <key c="w" nw="2" ne="～" sw="\@"/>
+    <key c="e" nw="3" ne="！" sw="\#"/>
+    <key c="r" nw="4" sw="¥"/>
+    <key c="t" nw="5" sw="%"/>
     <key c="y" ne="6" sw="……"/>
     <key c="u" ne="7" sw="&amp;"/>
     <key c="i" ne="8" sw="*"/>
@@ -34,18 +35,18 @@ to another layout. Custom layouts can use the 'ime="pinyin"' attribute too.
     <key c="g" ne="-" sw="——"/>
     <key c="h" ne="=" sw="+"/>
     <key c="j" sw="「" se="」"/>
-    <key c="k" sw="【" se="】"/>
+    <key c="k" nw="“" ne="”" sw="【" se="】"/>
     <key c="l" ne="、" sw="\\"/>
   </row>
   <row>
     <key width="1.5" role="action" c="shift" ne="loc capslock"/>
     <key c="z"/>
     <key c="x"/>
-    <key c="c" ne="《" sw="。"/>
-    <key c="v" ne="》" sw="，"/>
-    <key c="b" ne="？" sw="/"/>
-    <key c="n" ne="：" sw="；"/>
-    <key c="m" ne="“" sw="'" se="”"/>
-    <key width="1.5" role="action" c="backspace" ne="delete"/>
+    <key c="c" ne="《"/>
+    <key c="v" ne="》"/>
+    <key c="b" sw="/"/>
+    <key c="n" ne="：" sw="；" se="？"/>
+    <key c="m" nw="'" ne="&quot;" sw="，" se="。"/>
+    <key width="1.5" role="action" c="backspace" ne="delete" w="delete_slider"/>
   </row>
 </keyboard>

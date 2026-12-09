@@ -19,6 +19,7 @@ public final class KeyValue implements Comparable<KeyValue>
     CHANGE_METHOD_NEXT,
     ACTION,
     SWITCH_FORWARD,
+    SWITCH_PINYIN,
     SWITCH_BACKWARD,
     SWITCH_GREEKMATH,
     CAPS_LOCK,
@@ -649,6 +650,7 @@ public final class KeyValue implements Comparable<KeyValue>
       case "switch_back_clipboard": return eventKey("ABC", Event.SWITCH_BACK_CLIPBOARD, 0);
       case "switch_forward": return eventKey(0xE013, Event.SWITCH_FORWARD, FLAG_SMALLER_FONT);
       case "switch_backward": return eventKey(0xE014, Event.SWITCH_BACKWARD, FLAG_SMALLER_FONT);
+      case "switch_pinyin": return eventKey("中/英", Event.SWITCH_PINYIN, FLAG_SMALLER_FONT);
       case "switch_greekmath": return eventKey("πλ∇¬", Event.SWITCH_GREEKMATH, FLAG_SMALLER_FONT);
       case "change_method": return CHANGE_METHOD;
       case "change_method_prev": return CHANGE_METHOD_PREV;
@@ -763,6 +765,7 @@ public final class KeyValue implements Comparable<KeyValue>
       case "selection_cancel": return editingKey("Esc", Editing.SELECTION_CANCEL, FLAG_SMALLER_FONT | FLAG_SPECIAL);
       case "selection_cursor_left": return sliderKey(Slider.Selection_cursor_left, -1); // Move the left side of the selection
       case "selection_cursor_right": return sliderKey(Slider.Selection_cursor_right, 1);
+      case "delete_slider": return sliderKey(Slider.Delete_left, 1); // Select text to the left while sliding, delete it when released
       // These keys are not used
       case "replaceText": return editingKey("repl", Editing.REPLACE, FLAG_SPECIAL | FLAG_SMALLER_FONT);
       case "textAssist": return editingKey(0xE038, Editing.ASSIST, FLAG_SPECIAL);
@@ -872,7 +875,8 @@ public final class KeyValue implements Comparable<KeyValue>
     Cursor_up(0xE005, true),
     Cursor_down(0xE007, true),
     Selection_cursor_left(0xE008, false),
-    Selection_cursor_right(0xE006, false);
+    Selection_cursor_right(0xE006, false),
+    Delete_left(0xE011, false);
 
     final String symbol;
     final boolean vertical;

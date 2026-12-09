@@ -29,9 +29,9 @@
   <style name="pinyin_candidate">
     <item name="android:layout_width">wrap_content</item>
     <item name="android:layout_height">match_parent</item>
-    <item name="android:minWidth">48dp</item>
-    <item name="android:paddingStart">12dp</item>
-    <item name="android:paddingEnd">12dp</item>
+    <item name="android:minWidth">36dp</item>
+    <item name="android:paddingStart">8dp</item>
+    <item name="android:paddingEnd">8dp</item>
     <item name="android:gravity">center</item>
     <item name="android:background">@drawable/suggestions_item_background</item>
     <item name="android:textColor">?attr/colorLabel</item>

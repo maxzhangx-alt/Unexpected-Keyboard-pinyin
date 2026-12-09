@@ -161,6 +161,24 @@ public class PinyinComposerTest
   }
 
   @Test
+  public void delete_slider()
+  {
+    type("nihaoma");
+    assertEquals(7, composer.slider_start());
+    composer.slider_set(2, ic);
+    assertEquals("nihao", editor.composing());
+    composer.slider_set(7, ic); // Everything removed
+    assertEquals("", editor.text.toString());
+    assertFalse(composer.is_composing());
+    composer.slider_set(1, ic); // Slide back
+    assertEquals("nihaom", editor.composing());
+    composer.slider_end();
+    assertTrue(composer.commit_best(ic));
+    assertFalse(composer.is_composing());
+    assertTrue(editor.text.toString().startsWith("你好"));
+  }
+
+  @Test
   public void cancel()
   {
     type("abc");
