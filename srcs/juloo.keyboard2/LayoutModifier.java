@@ -63,7 +63,11 @@ public final class LayoutModifier
     }
     // Add the bottom row before computing the extra keys
     if (kw.bottom_row)
-      kw = add_bottom_row(kw, bottom_row, globalConfig.bottom_row_height);
+    {
+      KeyboardData.Row br = (globalConfig.key_overrides == null) ? bottom_row
+        : globalConfig.key_overrides.apply_bottom_row(bottom_row);
+      kw = add_bottom_row(kw, br, globalConfig.bottom_row_height);
+    }
     // Split the layout in landscape orientation
     if (globalConfig.split_layout)
       kw = LayoutLandscapeModifier.transform_to_landscape(kw);

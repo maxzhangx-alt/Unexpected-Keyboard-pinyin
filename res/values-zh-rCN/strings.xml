@@ -58,7 +58,8 @@
     <string name="key_editor_no_layout">请先添加一个布局，「系统设置」布局不能编辑。</string>
     <string name="key_editor_reset_layout">恢复这个布局的所有按键</string>
     <string name="key_editor_dialog_title">编辑按键</string>
-    <string name="key_editor_dialog_help">中间格是点击输入，其他格对应往该方向滑动。清空一格就删掉那里的符号。也可以填按键名，如 copy、paste、esc、tab。标着「特殊键」的格子留空则保持不变，输入一个空格则删除。</string>
+    <string name="key_editor_dialog_help">中间格是点击输入，其他格对应往该方向滑动。清空一格就删掉那里的符号。特殊键用名字填写，例如 123+（数字键盘）、ctrl、fn、switch_emoji（表情）、switch_clipboard（剪贴板）、config（设置）、copy、paste、esc、tab。标着「特殊键」的格子留空则保持不变，输入一个空格则删除。</string>
+    <string name="key_editor_bottom_row">底部一行（所有布局共用）</string>
     <string name="key_editor_special">（特殊键）</string>
     <string name="key_editor_reset_key">恢复默认</string>
     <string name="pref_key_style_e_material">Material：圆角、无边框、角标更淡</string>

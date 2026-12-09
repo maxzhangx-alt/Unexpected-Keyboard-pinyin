@@ -90,7 +90,8 @@
     <string name="key_editor_no_layout">Add a layout first. The system layout can\'t be edited.</string>
     <string name="key_editor_reset_layout">Reset every key of this layout</string>
     <string name="key_editor_dialog_title">Edit key</string>
-    <string name="key_editor_dialog_help">The center is a tap, the other boxes are the swipe directions. Clear a box to remove its symbol. Key names like copy, paste, esc or tab can be used. A box marked (special) is kept when left empty, type a space to remove it.</string>
+    <string name="key_editor_dialog_help">The center is a tap, the other boxes are the swipe directions. Clear a box to remove its symbol. Special keys are written by name, for example 123+ (number keyboard), ctrl, fn, switch_emoji, switch_clipboard, config, copy, paste, esc or tab. A box marked (special) is kept when left empty, type a space to remove it.</string>
+    <string name="key_editor_bottom_row">Bottom row (shared by every layout)</string>
     <string name="key_editor_special">(special)</string>
     <string name="key_editor_reset_key">Reset</string>
     <string name="pref_key_style_e_material">Material: rounded, no borders, softer corner labels</string>

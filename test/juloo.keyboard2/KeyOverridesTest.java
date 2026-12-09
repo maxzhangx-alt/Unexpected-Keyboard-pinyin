@@ -49,4 +49,29 @@ public class KeyOverridesTest
     assertEquals("!", o.apply(layout("L")).rows.get(1).keys.get(1)
         .getKeyValue(2).getString());
   }
+
+  @Test
+  public void aliases_and_names()
+  {
+    KeyValue num = KeyValue.getKeyByName("switch_numeric");
+    assertEquals(num, KeyOverrides.value_of_string("123+"));
+    assertEquals(num, KeyOverrides.value_of_string("switch_numeric"));
+    assertEquals("switch_numeric", KeyOverrides.name_of(num));
+    assertEquals("ctrl", KeyOverrides.name_of(KeyValue.getKeyByName("ctrl")));
+    assertNull(KeyOverrides.name_of(KeyValue.getKeyByName("a")));
+  }
+
+  @Test
+  public void bottom_row()
+  {
+    KeyOverrides o = new KeyOverrides();
+    KeyboardData.Row row = layout("L").rows.get(0);
+    assertSame(row, o.apply_bottom_row(row));
+    o.set(KeyOverrides.BOTTOM_ROW, 0, 0, 0, "123+");
+    assertEquals(KeyValue.getKeyByName("switch_numeric"),
+        o.apply_bottom_row(row).keys.get(0).getKeyValue(0));
+    // Doesn't affect layouts
+    assertEquals(row.keys.get(0).getKeyValue(0),
+        o.apply(layout("L")).rows.get(0).keys.get(0).getKeyValue(0));
+  }
 }

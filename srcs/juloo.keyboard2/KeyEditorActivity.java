@@ -36,6 +36,9 @@ public class KeyEditorActivity extends Activity
   KeyOverrides _overrides;
   List<KeyboardData> _layouts = new ArrayList<KeyboardData>();
   KeyboardData _layout = null; // Without the overrides
+  /** Name under which the changes are stored, [_layout.name] or
+      [KeyOverrides.BOTTOM_ROW]. */
+  String _layout_name = null;
   LinearLayout _keyboard;
   Typeface _key_font;
 
@@ -72,13 +75,29 @@ public class KeyEditorActivity extends Activity
     ArrayList<String> names = new ArrayList<String>();
     for (KeyboardData kw : _layouts)
       names.add(kw.name);
+    KeyboardData.Row bottom = null;
+    try { bottom = KeyboardData.load_row(getResources(), R.xml.bottom_row); }
+    catch (Exception e) {}
+    final KeyboardData bottom_kw = (bottom == null) ? null
+      : _layouts.get(0).with_rows(java.util.Collections.singletonList(bottom));
+    if (bottom_kw != null)
+      names.add(getString(R.string.key_editor_bottom_row));
     Spinner spinner = new Spinner(this);
     spinner.setAdapter(new ArrayAdapter<String>(this,
           android.R.layout.simple_spinner_dropdown_item, names));
     spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
       public void onItemSelected(AdapterView<?> p, View v, int pos, long id)
       {
-        _layout = _layouts.get(pos);
+        if (pos < _layouts.size())
+        {
+          _layout = _layouts.get(pos);
+          _layout_name = _layout.name;
+        }
+        else
+        {
+          _layout = bottom_kw;
+          _layout_name = KeyOverrides.BOTTOM_ROW;
+        }
         refresh_keyboard();
       }
       public void onNothingSelected(AdapterView<?> p) {}
@@ -94,7 +113,7 @@ public class KeyEditorActivity extends Activity
       {
         if (_layout == null)
           return;
-        _overrides.reset(_layout.name);
+        _overrides.reset(_layout_name);
         save();
       }
     });
@@ -116,7 +135,8 @@ public class KeyEditorActivity extends Activity
     _keyboard.removeAllViews();
     if (_layout == null)
       return;
-    KeyboardData kw = _overrides.apply(_layout);
+    KeyboardData kw = _layout.with_rows(
+        _overrides.apply_rows(_layout_name, _layout.rows));
     for (int r = 0; r < kw.rows.size(); r++)
     {
       KeyboardData.Row row = kw.rows.get(r);
@@ -138,7 +158,7 @@ public class KeyEditorActivity extends Activity
         b.setText(center == null ? "" : center.getString());
         if (center != null && center.hasFlagsAny(KeyValue.FLAG_KEY_FONT))
           b.setTypeface(_key_font);
-        boolean changed = _overrides.get(_layout.name, r, c) != null;
+        boolean changed = _overrides.get(_layout_name, r, c) != null;
         b.setTypeface(b.getTypeface(), changed ? Typeface.BOLD : Typeface.NORMAL);
         if (changed)
           b.setTextColor(0xff1a73e8);
@@ -168,12 +188,12 @@ public class KeyEditorActivity extends Activity
       case Char:
         char c = kv.getChar();
         if (c >= '' && c <= '') // Private use, like T9 keys
-          return null;
+          return KeyOverrides.name_of(kv);
         return String.valueOf(c);
       case String:
         return kv.getString();
       default:
-        return null;
+        return KeyOverrides.name_of(kv);
     }
   }
 
@@ -236,7 +256,7 @@ public class KeyEditorActivity extends Activity
                   t = ""; // A space removes a special key
                 else
                   t = t.trim();
-                _overrides.set(_layout.name, row, col, i, t);
+                _overrides.set(_layout_name, row, col, i, t);
               }
               save();
             }
@@ -246,7 +266,7 @@ public class KeyEditorActivity extends Activity
           new DialogInterface.OnClickListener() {
             public void onClick(DialogInterface d, int which)
             {
-              _overrides.reset(_layout.name, row, col);
+              _overrides.reset(_layout_name, row, col);
               save();
             }
           })
