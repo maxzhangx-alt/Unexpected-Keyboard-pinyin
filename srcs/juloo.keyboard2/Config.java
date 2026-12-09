@@ -84,6 +84,8 @@ public final class Config
       "pill", "square", "outline", "flat", "raised" or "classic" (as the
       theme defines it). */
   public String key_style;
+  /** Height of the bottom row relative to its normal height. */
+  public float bottom_row_height;
   /** Keys changed by the user with [KeyEditorActivity]. */
   public KeyOverrides key_overrides;
   /** Size of a dp in pixels. */
@@ -202,6 +204,7 @@ public final class Config
     // keyboard border settings
     borderConfig = _prefs.getBoolean("border_config", false);
     key_style = _prefs.getString("key_style", "material");
+    bottom_row_height = _prefs.getInt("bottom_row_height", 75) / 100f;
     dp = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 1, dm);
     customBorderRadius = _prefs.getInt("custom_border_radius", 0) / 100.f;
     customBorderLineWidth = get_dip_pref(dm, "custom_border_line_width", 0);

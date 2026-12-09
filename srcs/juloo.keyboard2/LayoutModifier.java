@@ -63,7 +63,7 @@ public final class LayoutModifier
     }
     // Add the bottom row before computing the extra keys
     if (kw.bottom_row)
-      kw = kw.insert_row(bottom_row, kw.rows.size());
+      kw = add_bottom_row(kw, bottom_row, globalConfig.bottom_row_height);
     // Split the layout in landscape orientation
     if (globalConfig.split_layout)
       kw = LayoutLandscapeModifier.transform_to_landscape(kw);
@@ -118,6 +118,24 @@ public final class LayoutModifier
 
   /** Handle the numpad layout. The [main_kw] is used to adapt the numpad to
       the main layout's script. */
+  /** Add the bottom row, [ratio] times its normal height. The height saved
+      is given to the other rows, the keyboard keeps the same height. */
+  static KeyboardData add_bottom_row(KeyboardData kw, KeyboardData.Row br,
+      float ratio)
+  {
+    if (ratio > 0f && ratio < 1f && kw.keysHeight > 0f)
+    {
+      float saved = br.height * (1f - ratio);
+      float scale = (kw.keysHeight + saved) / kw.keysHeight;
+      ArrayList<KeyboardData.Row> rows = new ArrayList<KeyboardData.Row>();
+      for (KeyboardData.Row r : kw.rows)
+        rows.add(r.withHeight(r.height * scale, r.shift * scale));
+      kw = kw.with_rows(rows);
+      br = br.withHeight(br.height * ratio, br.shift);
+    }
+    return kw.insert_row(br, kw.rows.size());
+  }
+
   public static KeyboardData modify_numpad(KeyboardData kw, KeyboardData main_kw)
   {
     final int map_digit = KeyModifier.modify_numpad_script(main_kw.numpad_script);

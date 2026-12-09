@@ -408,6 +408,12 @@ public final class KeyboardData
       return with_keys(keys_);
     }
 
+    /** Same keys with a different height and shift. */
+    public Row withHeight(float h, float s)
+    {
+      return new Row(keys, h, s);
+    }
+
     /** Change the width of every keys so that the row is 's' units wide. */
     public Row updateWidth(float newWidth)
     {

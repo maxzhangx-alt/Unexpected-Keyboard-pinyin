@@ -91,6 +91,7 @@
     <string name="pref_swipe_dist_e_very_far">非常长</string>
     <string name="pref_key_horizontal_space">按键的左右边距</string>
     <string name="pref_key_vertical_space">按键的上下边距</string>
+    <string name="pref_bottom_row_height">底部一行（空格行）的高度，省下的空间分给上面的按键</string>
     <string name="pref_border_config_title">自定义边界</string>
     <string name="pref_border_width_title">边界宽度</string>
     <string name="pref_corners_radius_title">圆角半径</string>
