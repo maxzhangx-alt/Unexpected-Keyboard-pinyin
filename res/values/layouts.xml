@@ -69,6 +69,7 @@
     <item>latn_qwerty_lv</item>
     <item>latn_qwerty_mt</item>
     <item>latn_qwerty_no</item>
+    <item>latn_qwerty_pinyin</item>
     <item>latn_qwerty_pl</item>
     <item>latn_qwerty_ro</item>
     <item>latn_qwerty_se</item>
@@ -163,6 +164,7 @@
     <item>QWERTY (Latvian)</item>
     <item>QWERTY (Malti)</item>
     <item>QWERTY (Norwegian)</item>
+    <item>拼音 Pinyin (QWERTY)</item>
     <item>QWERTY (Polski)</item>
     <item>QWERTY (Română)</item>
     <item>QWERTY (Swedish)</item>
@@ -257,6 +259,7 @@
     <item>@xml/latn_qwerty_lv</item>
     <item>@xml/latn_qwerty_mt</item>
     <item>@xml/latn_qwerty_no</item>
+    <item>@xml/latn_qwerty_pinyin</item>
     <item>@xml/latn_qwerty_pl</item>
     <item>@xml/latn_qwerty_ro</item>
     <item>@xml/latn_qwerty_se</item>

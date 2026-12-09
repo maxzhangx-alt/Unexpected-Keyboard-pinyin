@@ -6,4 +6,5 @@
   <string name="launcher_anim_g">G</string>
   <string name="launcher_anim_dash">-</string>
   <string name="launcher_repo_url">https://github.com/Julow/Unexpected-Keyboard</string>
+  <string name="pinyin_candidates_hint">拼音</string>
 </resources>

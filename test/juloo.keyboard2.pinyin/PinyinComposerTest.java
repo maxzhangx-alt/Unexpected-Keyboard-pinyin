@@ -1,0 +1,171 @@
+package juloo.keyboard2.pinyin;
+
+import android.view.inputmethod.InputConnection;
+import java.lang.reflect.InvocationHandler;
+import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
+import java.util.List;
+import org.junit.Before;
+import org.junit.Test;
+import java.io.FileInputStream;
+import java.io.InputStream;
+import static org.junit.Assert.*;
+
+/** Drive [PinyinComposer] against a fake editor. Android classes are stubs
+    returning default values (see [testOptions] in build.gradle.kts). */
+public class PinyinComposerTest
+{
+  /** A minimal text field: committed text with an optional composing region
+      at the cursor, which is always at the end of the text. */
+  static final class FakeEditor implements InvocationHandler
+  {
+    final StringBuilder text = new StringBuilder();
+    int composing_start = -1;
+
+    public Object invoke(Object proxy, Method m, Object[] args)
+    {
+      switch (m.getName())
+      {
+        case "setComposingText":
+          replace_composing(args[0].toString());
+          composing_start = text.length() - args[0].toString().length();
+          if (args[0].toString().isEmpty())
+            composing_start = -1;
+          return true;
+        case "commitText":
+          replace_composing(args[0].toString());
+          composing_start = -1;
+          return true;
+        case "finishComposingText":
+          composing_start = -1;
+          return true;
+        default:
+          Class<?> r = m.getReturnType();
+          if (r == boolean.class) return true;
+          if (r == int.class) return 0;
+          return null;
+      }
+    }
+
+    void replace_composing(String s)
+    {
+      if (composing_start >= 0)
+        text.setLength(composing_start);
+      text.append(s);
+    }
+
+    String composing()
+    {
+      return composing_start < 0 ? "" : text.substring(composing_start);
+    }
+  }
+
+  FakeEditor editor;
+  InputConnection ic;
+  PinyinComposer composer;
+  List<PinyinEngine.Candidate> candidates;
+
+  @Before
+  public void setUp() throws Exception
+  {
+    editor = new FakeEditor();
+    ic = (InputConnection)Proxy.newProxyInstance(
+        InputConnection.class.getClassLoader(),
+        new Class<?>[]{ InputConnection.class }, editor);
+    if (PinyinComposer._engine == null)
+      try (InputStream inp = new FileInputStream("assets/pinyin/dict.txt"))
+      {
+        PinyinComposer._engine = new PinyinEngine(PinyinDict.load(inp));
+      }
+    // No context and no handler: the dictionary is already loaded.
+    composer = new PinyinComposer(null, null,
+        new PinyinComposer.Callback() {
+          public void pinyin_candidates_changed(List<PinyinEngine.Candidate> c)
+          {
+            candidates = c;
+          }
+        });
+  }
+
+  void type(String s)
+  {
+    for (char c : s.toCharArray())
+      assertTrue(composer.typed(c, ic));
+  }
+
+  @Test
+  public void type_and_commit_with_space()
+  {
+    type("nihao");
+    assertEquals("nihao", editor.composing());
+    assertEquals("你好", candidates.get(0).text);
+    assertTrue(composer.commit_best(ic));
+    assertEquals("你好", editor.text.toString());
+    assertEquals("", editor.composing());
+    assertTrue(candidates.isEmpty());
+    assertFalse(composer.commit_best(ic)); // Space is typed normally now
+  }
+
+  @Test
+  public void backspace()
+  {
+    type("nihaom");
+    assertTrue(composer.backspace(ic));
+    assertEquals("nihao", editor.composing());
+    for (int i = 0; i < 5; i++)
+      assertTrue(composer.backspace(ic));
+    assertEquals("", editor.text.toString());
+    assertFalse(composer.is_composing());
+    assertFalse(composer.backspace(ic)); // Deletes text normally
+  }
+
+  @Test
+  public void enter_commits_letters()
+  {
+    type("hello");
+    assertTrue(composer.commit_raw(ic));
+    assertEquals("hello", editor.text.toString());
+    assertFalse(composer.is_composing());
+  }
+
+  @Test
+  public void punctuation_commits_first()
+  {
+    type("women");
+    assertFalse(composer.typed('，', ic)); // The caller then sends '，'
+    assertEquals("我们", editor.text.toString());
+  }
+
+  @Test
+  public void select_partial_candidate()
+  {
+    type("nihaoma");
+    int idx = -1;
+    for (int i = 0; i < candidates.size(); i++)
+      if (candidates.get(i).text.equals("你好") && candidates.get(i).consumed == 5)
+        idx = i;
+    assertTrue(idx >= 0);
+    composer.select(idx, ic);
+    assertEquals("你好ma", editor.text.toString());
+    assertEquals("ma", editor.composing());
+    assertTrue(composer.commit_best(ic));
+    assertEquals("你好吗", editor.text.toString());
+  }
+
+  @Test
+  public void apostrophe()
+  {
+    assertFalse(composer.typed('\'', ic)); // Not composing: typed normally
+    type("xi'an");
+    assertEquals("西安", candidates.get(0).text);
+  }
+
+  @Test
+  public void cancel()
+  {
+    type("abc");
+    composer.cancel(ic);
+    assertEquals("", editor.text.toString());
+    assertFalse(composer.is_composing());
+  }
+}

@@ -94,7 +94,7 @@ public class LayoutLandscapeModifierTest
     rows.add(row_of_widths(1, 1, 1, 1, 1, 1, 1, 1, 1, 1));
     rows.add(row_of_widths(1, 1, 1, 1, 1, 1, 1, 1, 1, 1));
     KeyboardData kw = new KeyboardData(rows, 10f, null, null, null, null,
-        true, false, true);
+        true, false, true, null);
     KeyboardData split = LayoutLandscapeModifier.transform_to_landscape(kw);
     assertEquals(15f, split.keysWidth, EPS);
     // The bottom row (index 0 from the bottom) gets the emoji key, the row

@@ -1,6 +1,7 @@
 package juloo.keyboard2;
 
 import android.annotation.SuppressLint;
+import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.KeyCharacterMap;
@@ -9,6 +10,9 @@ import android.view.inputmethod.ExtractedText;
 import android.view.inputmethod.ExtractedTextRequest;
 import android.view.inputmethod.InputConnection;
 import java.util.Iterator;
+import java.util.List;
+import juloo.keyboard2.pinyin.PinyinComposer;
+import juloo.keyboard2.pinyin.PinyinEngine;
 import juloo.keyboard2.suggestions.Suggestions;
 
 public final class KeyEventHandler
@@ -34,6 +38,11 @@ public final class KeyEventHandler
   /** Remember the action that was handled. This is used by autocorrect. */
   LastAction _last_action = null;
   LastAction _next_last_action = null;
+  /** Pinyin input, used when the current layout has [ime="pinyin"]. */
+  PinyinComposer _pinyin;
+  boolean _pinyin_mode = false;
+  /** Auto capitalisation is paused while in pinyin mode. */
+  boolean _autocap_was_enabled = false;
 
   public KeyEventHandler(Config conf, IReceiver recv, Suggestions sg)
   {
@@ -45,6 +54,13 @@ public final class KeyEventHandler
     _mods = Pointers.Modifiers.EMPTY;
     _suggestions = sg;
     _typedword = new CurrentlyTypedWord(handler, this);
+    _pinyin = new PinyinComposer(recv.get_context(), handler,
+        new PinyinComposer.Callback() {
+          public void pinyin_candidates_changed(List<PinyinEngine.Candidate> c)
+          {
+            _recv.set_pinyin_candidates(c);
+          }
+        });
   }
 
   /** Editing just started. */
@@ -57,6 +73,49 @@ public final class KeyEventHandler
     _move_cursor_force_fallback =
       _config.editor_config.should_move_cursor_force_fallback;
     _last_action = null;
+    _pinyin.reset();
+    if (_pinyin_mode)
+      _autocap_was_enabled = _autocap.pause();
+  }
+
+  /** Editing stopped or the keyboard is hidden. */
+  public void finished()
+  {
+    _pinyin.finish(_recv.getCurrentInputConnection());
+  }
+
+  /** Enable or disable pinyin input. The current composition is kept as it
+      is when disabling. */
+  public void set_pinyin_mode(boolean enabled)
+  {
+    if (enabled == _pinyin_mode)
+      return;
+    _pinyin_mode = enabled;
+    if (enabled)
+    {
+      _pinyin.load();
+      _autocap_was_enabled = _autocap.pause();
+    }
+    else
+    {
+      _pinyin.finish(_recv.getCurrentInputConnection());
+      _autocap.unpause(_autocap_was_enabled);
+    }
+  }
+
+  /** A candidate was picked in the pinyin candidates view. */
+  public void pinyin_candidate_selected(int index)
+  {
+    _pinyin.select(index, _recv.getCurrentInputConnection());
+  }
+
+  /** Called with every selection update, with the position of the composing
+      text. */
+  public void composing_selection_updated(int newSelStart, int newSelEnd,
+      int candidatesStart, int candidatesEnd)
+  {
+    _pinyin.selection_updated(newSelStart, newSelEnd, candidatesStart,
+        candidatesEnd, _recv.getCurrentInputConnection());
   }
 
   /** Selection has been updated. */
@@ -107,6 +166,12 @@ public final class KeyEventHandler
     _next_last_action = LastAction.OTHER;
     Pointers.Modifiers old_mods = _mods;
     update_meta_state(mods);
+    if (_pinyin_mode && pinyin_key_up(key))
+    {
+      update_meta_state(old_mods);
+      _last_action = _next_last_action;
+      return;
+    }
     switch (key.getKind())
     {
       case Char: send_text(String.valueOf(key.getChar())); break;
@@ -122,6 +187,55 @@ public final class KeyEventHandler
     }
     update_meta_state(old_mods);
     _last_action = _next_last_action;
+  }
+
+  /** Handle a key while in pinyin mode. Returns [true] if the key was
+      consumed. Otherwise, the composition has been committed if necessary
+      and the key must be handled normally. */
+  boolean pinyin_key_up(KeyValue key)
+  {
+    InputConnection ic = _recv.getCurrentInputConnection();
+    final int system_mods =
+      KeyEvent.META_CTRL_ON | KeyEvent.META_ALT_ON | KeyEvent.META_META_ON;
+    switch (key.getKind())
+    {
+      case Char:
+        if ((_meta_state & system_mods) != 0)
+        {
+          _pinyin.commit_raw(ic);
+          return false;
+        }
+        return _pinyin.typed(key.getChar(), ic);
+      case String:
+        _pinyin.commit_best(ic);
+        return false;
+      case Editing:
+        switch (key.getEditing())
+        {
+          case SPACE_BAR: return _pinyin.commit_best(ic);
+          case BACKSPACE: return _pinyin.backspace(ic);
+          default: _pinyin.commit_raw(ic); return false;
+        }
+      case Keyevent:
+        switch (key.getKeyevent())
+        {
+          case KeyEvent.KEYCODE_ENTER: return _pinyin.commit_raw(ic);
+          case KeyEvent.KEYCODE_DEL: return _pinyin.backspace(ic);
+          case KeyEvent.KEYCODE_ESCAPE:
+            if (!_pinyin.is_composing())
+              return false;
+            _pinyin.cancel(ic);
+            return true;
+          default: _pinyin.commit_raw(ic); return false;
+        }
+      case Modifier:
+      case Compose_pending:
+      case Macro: // Keys of the macro are handled individually.
+        return false;
+      default:
+        _pinyin.commit_raw(ic);
+        return false;
+    }
   }
 
   @Override
@@ -594,6 +708,8 @@ public final class KeyEventHandler
     public void selection_state_changed(boolean selection_is_ongoing);
     public InputConnection getCurrentInputConnection();
     public Handler getHandler();
+    public Context get_context();
+    public void set_pinyin_candidates(List<PinyinEngine.Candidate> candidates);
   }
 
   class Autocapitalisation_callback implements Autocapitalisation.Callback

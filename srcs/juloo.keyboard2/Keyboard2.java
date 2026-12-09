@@ -29,6 +29,9 @@ import juloo.cdict.Cdict;
 import juloo.keyboard2.dict.Dictionaries;
 import juloo.keyboard2.dict.DictionariesActivity;
 import juloo.keyboard2.dict.DictionarySwitcher;
+import juloo.keyboard2.pinyin.PinyinCandidatesView;
+import juloo.keyboard2.pinyin.PinyinComposer;
+import juloo.keyboard2.pinyin.PinyinEngine;
 import juloo.keyboard2.prefs.LayoutsPreference;
 import juloo.keyboard2.suggestions.CandidatesView;
 import juloo.keyboard2.suggestions.Suggestions;
@@ -40,6 +43,9 @@ public class Keyboard2 extends InputMethodService
   private ViewGroup _keyboard_container_view;
   private Keyboard2View _keyboard_layout_view;
   private CandidatesView _candidates_view;
+  private PinyinCandidatesView _pinyin_candidates_view;
+  /** Whether the current editor accepts pinyin input. */
+  private boolean _pinyin_allowed = false;
   private Suggestions _suggestions;
   private KeyEventHandler _keyeventhandler;
   /** If not 'null', the layout to use instead of [_config.current_layout]. */
@@ -100,6 +106,16 @@ public class Keyboard2 extends InputMethodService
   {
     _currentSpecialLayout = l;
     _keyboard_layout_view.setKeyboard(l);
+    refresh_candidates_view();
+  }
+
+  /** Whether the visible layout uses pinyin input. */
+  boolean is_pinyin_mode()
+  {
+    if (!_pinyin_allowed || _currentSpecialLayout != null)
+      return false;
+    KeyboardData l = current_layout_unmodified();
+    return l != null && "pinyin".equals(l.ime);
   }
 
   KeyboardData loadLayout(int layout_id)
@@ -162,6 +178,9 @@ public class Keyboard2 extends InputMethodService
     _keyboard_container_view = (ViewGroup)inflate_view(R.layout.keyboard);
     _keyboard_layout_view = (Keyboard2View)_keyboard_container_view.findViewById(R.id.keyboard_view);
     _candidates_view = (CandidatesView)_keyboard_container_view.findViewById(R.id.candidates_view);
+    _pinyin_candidates_view = (PinyinCandidatesView)_keyboard_container_view.findViewById(R.id.pinyin_candidates_view);
+    _pinyin_candidates_view.set_on_select(
+        i -> _keyeventhandler.pinyin_candidate_selected(i));
   }
 
   InputMethodManager get_imm()
@@ -208,6 +227,16 @@ public class Keyboard2 extends InputMethodService
 
   private void refresh_candidates_view()
   {
+    boolean pinyin = is_pinyin_mode();
+    _keyeventhandler.set_pinyin_mode(pinyin);
+    if (pinyin)
+    {
+      _candidates_view.setVisibility(View.GONE);
+      _pinyin_candidates_view.refresh_config(_config);
+      _pinyin_candidates_view.setVisibility(View.VISIBLE);
+      return;
+    }
+    _pinyin_candidates_view.setVisibility(View.GONE);
     boolean should_show =
       _config.suggestions_enabled
       && _config.editor_config.should_show_candidates_view
@@ -263,6 +292,7 @@ public class Keyboard2 extends InputMethodService
   public void onStartInputView(EditorInfo info, boolean restarting)
   {
     _config.editor_config.refresh(info, getResources());
+    _pinyin_allowed = PinyinComposer.editor_supports(info);
     refresh_config();
     _currentSpecialLayout = refresh_special_layout();
     _keyboard_layout_view.setKeyboard(current_layout());
@@ -365,6 +395,8 @@ public class Keyboard2 extends InputMethodService
   {
     super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd);
     _keyeventhandler.selection_updated(oldSelStart, newSelStart, newSelEnd);
+    _keyeventhandler.composing_selection_updated(newSelStart, newSelEnd,
+        candidatesStart, candidatesEnd);
     if ((oldSelStart == oldSelEnd) != (newSelStart == newSelEnd))
       _keyboard_layout_view.set_selection_state(newSelStart != newSelEnd);
   }
@@ -373,6 +405,7 @@ public class Keyboard2 extends InputMethodService
   public void onFinishInputView(boolean finishingInput)
   {
     super.onFinishInputView(finishingInput);
+    _keyeventhandler.finished();
     _keyboard_layout_view.reset();
   }
 
@@ -439,6 +472,7 @@ public class Keyboard2 extends InputMethodService
         case SWITCH_TEXT:
           _currentSpecialLayout = null;
           _keyboard_layout_view.setKeyboard(current_layout());
+          refresh_candidates_view();
           break;
 
         case SWITCH_NUMERIC:
@@ -546,6 +580,16 @@ public class Keyboard2 extends InputMethodService
     public Handler getHandler()
     {
       return _handler;
+    }
+
+    public Context get_context()
+    {
+      return Keyboard2.this;
+    }
+
+    public void set_pinyin_candidates(List<PinyinEngine.Candidate> candidates)
+    {
+      _pinyin_candidates_view.set_candidates(candidates);
     }
 
     public void set_suggestions(Suggestions suggestions)
