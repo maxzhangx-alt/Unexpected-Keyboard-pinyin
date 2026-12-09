@@ -50,6 +50,14 @@
     <item>@string/pref_numpad_layout_e_high_first</item>
     <item>@string/pref_numpad_layout_e_low_first</item>
   </string-array>
+  <string-array name="pref_key_style_entries">
+    <item>@string/pref_key_style_e_material</item>
+    <item>@string/pref_key_style_e_classic</item>
+  </string-array>
+  <string-array name="pref_key_style_values">
+    <item>material</item>
+    <item>classic</item>
+  </string-array>
   <string-array name="pref_theme_entries">
     <item>@string/pref_theme_e_material</item>
     <item>@string/pref_theme_e_materiallight</item>

@@ -83,6 +83,9 @@
     <string name="pref_character_size_title">Label size</string>
     <string name="pref_character_size_summary">Size of characters displayed on the keyboard (%.2fx)</string>
     <string name="pref_theme">Theme</string>
+    <string name="pref_key_style">Key style</string>
+    <string name="pref_key_style_e_material">Material: rounded, no borders, softer corner labels</string>
+    <string name="pref_key_style_e_classic">Classic: as defined by the theme</string>
     <string name="pref_theme_e_system">System settings</string>
     <string name="pref_theme_e_material">Material (System)</string>
     <string name="pref_theme_e_materiallight">Material (Light)</string>

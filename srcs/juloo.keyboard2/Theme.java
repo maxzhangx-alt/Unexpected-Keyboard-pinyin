@@ -177,14 +177,24 @@ public class Theme
       final Paint _sublabel_paint;
       final Paint _special_sublabel_paint;
       final int _label_alpha_bits;
+      final int _sublabel_alpha_bits;
+      /** Opacity of the corner labels with the material key style. */
+      static final float MATERIAL_SUBLABEL_OPACITY = 0.7f;
 
       public Key(Theme theme, Config config, float keyWidth, boolean activated,
           KeyboardData.Key.Role role)
       {
-        border_radius = config.borderConfig ? config.customBorderRadius * keyWidth : theme.keyBorderRadius;
+        boolean material = config.material_style && !config.borderConfig;
+        if (config.borderConfig)
+          border_radius = config.customBorderRadius * keyWidth;
+        else if (material)
+          border_radius = Math.max(theme.keyBorderRadius, config.material_radius);
+        else
+          border_radius = theme.keyBorderRadius;
+        float bw;
         if (activated)
         {
-          border_width = theme.keyBorderWidthActivated;
+          bw = theme.keyBorderWidthActivated;
           bg_paint.setColor(theme.colorKeyActivated);
           bg_paint.setAlpha(config.keyActivatedOpacity);
         }
@@ -195,24 +205,25 @@ public class Theme
           {
             case Action:
               bg_paint.setColor(theme.colorKeyAction);
-              border_width = theme.keyBorderWidthAction;
+              bw = theme.keyBorderWidthAction;
               break;
             case Space_bar:
               bg_paint.setColor(theme.colorKeySpaceBar);
-              border_width = theme.keyBorderWidthSpaceBar;
+              bw = theme.keyBorderWidthSpaceBar;
               break;
             case Suggestion:
               bg_paint.setColor(0);
-              border_width = 0;
+              bw = 0;
               bg_opacity = 0;
               break;
             default:
               bg_paint.setColor(theme.colorKey);
-              border_width = config.borderConfig ? config.customBorderLineWidth : theme.keyBorderWidth;
+              bw = config.borderConfig ? config.customBorderLineWidth : theme.keyBorderWidth;
               break;
           }
           bg_paint.setAlpha(bg_opacity);
         }
+        border_width = material ? 0 : bw;
         border_left_paint = init_border_paint(config, border_width, theme.keyBorderColorLeft);
         border_top_paint = init_border_paint(config, border_width, theme.keyBorderColorTop);
         border_right_paint = init_border_paint(config, border_width, theme.keyBorderColorRight);
@@ -222,6 +233,10 @@ public class Theme
         _sublabel_paint = init_label_paint(config, null);
         _special_sublabel_paint = init_label_paint(config, _key_font);
         _label_alpha_bits = (config.labelBrightness & 0xFF) << 24;
+        int sub_alpha = config.labelBrightness & 0xFF;
+        if (config.material_style)
+          sub_alpha = (int)(sub_alpha * MATERIAL_SUBLABEL_OPACITY);
+        _sublabel_alpha_bits = sub_alpha << 24;
       }
 
       public Paint label_paint(boolean special_font, int color, float text_size)
@@ -235,7 +250,7 @@ public class Theme
       public Paint sublabel_paint(boolean special_font, int color, float text_size, Paint.Align align)
       {
         Paint p = special_font ? _special_sublabel_paint : _sublabel_paint;
-        p.setColor((color & 0x00FFFFFF) | _label_alpha_bits);
+        p.setColor((color & 0x00FFFFFF) | _sublabel_alpha_bits);
         p.setTextSize(text_size);
         p.setTextAlign(align);
         return p;

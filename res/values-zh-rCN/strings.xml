@@ -51,6 +51,9 @@
     <string name="pref_character_size_title">字符大小</string>
     <string name="pref_character_size_summary">按键上显示的字符的大小 (%.2fx)</string>
     <string name="pref_theme">主题</string>
+    <string name="pref_key_style">按键样式</string>
+    <string name="pref_key_style_e_material">Material：圆角、无边框、角标更淡</string>
+    <string name="pref_key_style_e_classic">经典：按主题原样</string>
     <string name="pref_theme_e_system">跟随系统设置</string>
     <string name="pref_theme_e_material">Material（跟随系统）</string>
     <string name="pref_theme_e_materiallight">Material（浅色）</string>
