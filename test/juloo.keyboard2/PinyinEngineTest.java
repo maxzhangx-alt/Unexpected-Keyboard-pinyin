@@ -98,6 +98,10 @@ public class PinyinEngineTest
     first("zhognguo", "中国");
     contains("xign", "星");
     contains("jv", "句");
+    // Swapped letters
+    first("xiexei", "谢谢");
+    first("nihoa", "你好");
+    first("zhognugo", "中国");
   }
 
   @Test

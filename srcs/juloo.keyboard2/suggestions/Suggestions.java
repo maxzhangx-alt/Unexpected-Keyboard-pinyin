@@ -23,7 +23,7 @@ public final class Suggestions
   public int count = 0;
   public String emoji_suggestion = null;
   /** Number of suggestions in [suggestions]. */
-  public static final int MAX_COUNT = 3;
+  public static final int MAX_COUNT = 10;
 
   public Suggestions(Callback c, Config conf)
   {

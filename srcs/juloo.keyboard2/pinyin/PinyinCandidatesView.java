@@ -27,7 +27,7 @@ public class PinyinCandidatesView extends LinearLayout
   }
 
   /** Height of the bar relative to a keyboard row. */
-  static final float BAR_HEIGHT_RATIO = 0.55f;
+  public static final float BAR_HEIGHT_RATIO = 0.55f;
 
   HorizontalScrollView _scroll;
   LinearLayout _row;

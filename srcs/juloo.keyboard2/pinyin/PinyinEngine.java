@@ -59,6 +59,8 @@ public final class PinyinEngine
   static final double FUZZY_COST = 2.5;
   /** Cost of a syllable with a corrected typo ("zhogn" read as "zhong"). */
   static final double CORRECTION_COST = 3.;
+  /** Cost of a syllable with two swapped letters ("xei" read as "xie"). */
+  static final double TRANSPOSITION_COST = 4.;
 
   /** Fuzzy rules that can be enabled with [set_options]. Each rule makes two
       initials or two finals equivalent. */
@@ -374,8 +376,21 @@ public final class PinyinEngine
     HashMap<String, Double> bases = new HashMap<String, Double>();
     bases.put(s, 0.);
     if (_correct)
+    {
       for (String c : corrections(s))
         bases.put(c, CORRECTION_COST);
+      // Two adjacent letters swapped, only for invalid syllables.
+      if (s.length() >= 2 && _dict.syllable_id(s) < 0)
+        for (int i = 0; i + 1 < s.length(); i++)
+        {
+          if (s.charAt(i) == s.charAt(i + 1))
+            continue;
+          String t = s.substring(0, i) + s.charAt(i + 1) + s.charAt(i)
+            + s.substring(i + 2);
+          if (_dict.syllable_id(t) >= 0 && !bases.containsKey(t))
+            bases.put(t, TRANSPOSITION_COST);
+        }
+    }
     for (Map.Entry<String, Double> b : bases.entrySet())
     {
       String base = b.getKey();
