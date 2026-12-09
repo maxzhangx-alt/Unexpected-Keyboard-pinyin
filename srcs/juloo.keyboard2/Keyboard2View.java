@@ -469,6 +469,10 @@ public class Keyboard2View extends View
     kv = modifyKey(kv, _mods);
     if (kv == null)
       return;
+    // The delete slider isn't labelled, backspace is enough of a hint.
+    if (kv.getKind() == KeyValue.Kind.Slider
+        && kv.getSlider() == KeyValue.Slider.Delete_left)
+      return;
     float textSize = scaleTextSize(kv, false);
     Paint p = tc.sublabel_paint(kv.hasFlagsAny(KeyValue.FLAG_KEY_FONT), labelColor(kv, isKeyDown, true), textSize, a);
     float subPadding = _config.keyPadding;
