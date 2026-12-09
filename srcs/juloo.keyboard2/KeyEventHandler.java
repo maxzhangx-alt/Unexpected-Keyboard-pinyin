@@ -534,10 +534,10 @@ public final class KeyEventHandler
     }
     else if (r == 0) // Released
     {
+      // The selected text is kept selected: it can be copied, cut or deleted
+      // with backspace.
       if (_del_anchor < 0)
         _pinyin.slider_end();
-      else if (_del_extent > 0)
-        conn.commitText("", 1);
       _del_anchor = -1;
       _del_extent = 0;
       _del_max = 0;

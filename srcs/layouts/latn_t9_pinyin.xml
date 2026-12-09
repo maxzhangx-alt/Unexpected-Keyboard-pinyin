@@ -15,7 +15,7 @@ backspace un-fixes it.
     <key width="2.4" c="t9_1" nw="1" ne="（" se="）"/>
     <key width="2.4" c="t9_2" nw="2" ne="“" se="”"/>
     <key width="2.4" c="t9_3" nw="3" ne="《" se="》"/>
-    <key width="1.6" role="action" c="backspace" ne="delete" w="delete_slider"/>
+    <key width="1.6" role="action" c="backspace" ne="delete" w="delete_slider" s="copy" se="cut"/>
   </row>
   <row height="1.2">
     <key width="1.6" c="。" ne="……" se="："/>

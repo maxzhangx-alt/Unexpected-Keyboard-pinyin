@@ -12,7 +12,8 @@ Chinese characters, shown in the candidates bar above the keyboard.
 
 The corners hold full-width Chinese punctuation. Swipe the space bar to
 switch to another layout. Slide left from
-backspace to select text, slide back to unselect, release to delete. Custom layouts can use the 'ime="pinyin"' attribute too.
+backspace to select text, slide back to unselect. Release keeps the selection:
+backspace deletes it, the bottom corners of backspace copy (↓) and cut (↘). Custom layouts can use the 'ime="pinyin"' attribute too.
 -->
 <keyboard name="拼音 Pinyin (QWERTY)" script="latin" ime="pinyin">
   <row>
@@ -47,6 +48,6 @@ backspace to select text, slide back to unselect, release to delete. Custom layo
     <key c="b" sw="/"/>
     <key c="n" ne="：" sw="；" se="、"/>
     <key c="m" nw="'" ne="&quot;" sw="，" se="。"/>
-    <key width="1.5" role="action" c="backspace" ne="delete" w="delete_slider"/>
+    <key width="1.5" role="action" c="backspace" ne="delete" w="delete_slider" s="copy" se="cut"/>
   </row>
 </keyboard>

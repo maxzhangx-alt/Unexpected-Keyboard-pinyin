@@ -779,7 +779,7 @@ public final class KeyValue implements Comparable<KeyValue>
       case "selection_cursor_right": return sliderKey(Slider.Selection_cursor_right, 1);
       // Not in the special font, drawn with the regular font.
       case "cursor_joystick": return new KeyValue(Slider.Joystick, Kind.Slider, 1, FLAG_SPECIAL | FLAG_SECONDARY);
-      case "delete_slider": return sliderKey(Slider.Delete_left, 1); // Select text to the left while sliding, delete it when released
+      case "delete_slider": return sliderKey(Slider.Delete_left, 1); // Select text to the left while sliding
       // These keys are not used
       case "replaceText": return editingKey("repl", Editing.REPLACE, FLAG_SPECIAL | FLAG_SMALLER_FONT);
       case "textAssist": return editingKey(0xE038, Editing.ASSIST, FLAG_SPECIAL);

@@ -28,10 +28,13 @@ latn_colemak: Some keys contain whitespaces, unexpected:  ́
 latn_dvorak: Missing important key, missing: loc capslock
 latn_neo2: Layout redefines the bottom row but some important keys are missing, missing: cursor_joystick, loc switch_clipboard
 latn_qwerty_pinyin: Layout includes some ASCII punctuation but not all, missing: !, $, (, ), ,, ., :, ;, <, >, ?, [, ], ^, _, {, |, }, ~
+latn_qwerty_pinyin: Layout contains editing keys, unexpected: copy, cut
+latn_qwerty_us: Layout contains editing keys, unexpected: copy, cut
 latn_qwertz_cz_multifunctional: Layout includes some ASCII punctuation but not all, missing: `
 latn_qwertz_sk: Layout includes some ASCII punctuation but not all, missing: `
 latn_qzerty_it: Layout includes some ASCII punctuation but not all, missing: #, $, \, `, ~
 latn_t9_pinyin: Layout includes some ASCII punctuation but not all, missing: !, $, %, &, (, ), ,, ., :, ;, <, >, ?, [, \, ], ^, _, `, {, |, }, ~
+latn_t9_pinyin: Layout contains editing keys, unexpected: copy, cut
 latn_t9_pinyin: Missing important key, missing: loc capslock, shift
 latn_t9_pinyin: Missing programming keys, missing: loc esc, loc tab
 latn_t9_pinyin: Layout contains keys present in the bottom row, unexpected: switch_numeric
