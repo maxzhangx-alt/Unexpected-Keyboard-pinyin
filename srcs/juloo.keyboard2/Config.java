@@ -356,6 +356,12 @@ public final class Config
     LayoutModifier.init(_globalConfig, res);
   }
 
+  /** A config that is not used by the keyboard, to draw previews. */
+  public static Config for_preview(SharedPreferences prefs, Resources res)
+  {
+    return new Config(prefs, res, false, null);
+  }
+
   public static Config globalConfig()
   {
     return _globalConfig;

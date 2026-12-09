@@ -62,6 +62,19 @@ public class Keyboard2View extends View
     BOTTOM
   }
 
+  /** A preview drawn in the settings with [config], not connected to the
+      input method. */
+  boolean _preview = false;
+
+  public Keyboard2View(Context context, Config config)
+  {
+    super(context);
+    _preview = true;
+    _theme = new Theme(getContext(), null);
+    _config = config;
+    _pointers = new Pointers(this, _config);
+  }
+
   public Keyboard2View(Context context, AttributeSet attrs)
   {
     super(context, attrs);
@@ -93,6 +106,8 @@ public class Keyboard2View extends View
       return;
     // The intermediate Window is a [Dialog].
     Window w = getParentWindow(context);
+    if (w == null)
+      return;
     w.setNavigationBarColor(_theme.colorNavBar);
     if (VERSION.SDK_INT < 26)
       return;
@@ -109,7 +124,8 @@ public class Keyboard2View extends View
     _keyboard = kw;
     _shift_key = _keyboard.findKeyWithValue(KeyValue.SHIFT);
     _compose_key = _keyboard.findKeyWithValue(KeyValue.COMPOSE);
-    KeyModifier.set_modmap(_keyboard.modmap);
+    if (!_preview) // The modmap is global
+      KeyModifier.set_modmap(_keyboard.modmap);
     reset();
   }
 
