@@ -41,7 +41,7 @@ backspace to select text, slide back to unselect, release to delete. Custom layo
   <row>
     <key width="1.5" role="action" c="shift" ne="loc capslock"/>
     <key c="z"/>
-    <key c="x"/>
+    <key c="x" nw="superscript" sw="subscript"/>
     <key c="c" ne="《"/>
     <key c="v" ne="》"/>
     <key c="b" sw="/"/>
