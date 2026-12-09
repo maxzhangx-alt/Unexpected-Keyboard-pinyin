@@ -22,10 +22,12 @@ public class PinyinCandidatesView extends LinearLayout
     public void pinyin_candidate_selected(int index);
     /** The expand button was pressed. */
     public void pinyin_toggle_grid();
+    /** The phrases button was pressed. */
+    public void pinyin_show_phrases();
   }
 
   /** Height of the bar relative to a keyboard row. */
-  static final float BAR_HEIGHT_RATIO = 0.7f;
+  static final float BAR_HEIGHT_RATIO = 0.55f;
 
   HorizontalScrollView _scroll;
   LinearLayout _row;
@@ -51,9 +53,14 @@ public class PinyinCandidatesView extends LinearLayout
           ViewGroup.LayoutParams.WRAP_CONTENT,
           ViewGroup.LayoutParams.MATCH_PARENT));
     _hint = inflate_item(context);
-    _hint.setText(R.string.pinyin_candidates_hint);
-    _hint.setBackground(null);
-    _hint.setAlpha(0.5f);
+    _hint.setText(R.string.pinyin_phrases_button);
+    _hint.setOnClickListener(new View.OnClickListener() {
+      public void onClick(View _v)
+      {
+        if (_listener != null)
+          _listener.pinyin_show_phrases();
+      }
+    });
     _row.addView(_hint, item_layout_params());
     _expand = inflate_item(context);
     _expand.setText(EXPAND);
@@ -114,7 +121,9 @@ public class PinyinCandidatesView extends LinearLayout
     ViewGroup.LayoutParams p = getLayoutParams();
     p.height = _bar_height;
     setLayoutParams(p);
-    _text_size = row_height * config.characterSize * config.labelTextSize;
+    _text_size = Math.min(
+        row_height * config.characterSize * config.labelTextSize,
+        _bar_height * 0.6f);
     _hint.setTextSize(TypedValue.COMPLEX_UNIT_PX, _text_size * 0.8f);
     _expand.setTextSize(TypedValue.COMPLEX_UNIT_PX, _text_size * 0.6f);
     for (TextView v : _items)

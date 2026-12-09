@@ -48,6 +48,10 @@ public class Keyboard2 extends InputMethodService
   /** Shown in place of the keyboard when the candidates are expanded. */
   private PinyinCandidatesGrid _pinyin_candidates_grid;
   private boolean _pinyin_grid_shown = false;
+  /** Whether the grid shows the common phrases instead of candidates. The
+      first item is a button to close the grid. */
+  private boolean _grid_phrases = false;
+  static final String GRID_CLOSE = "⌨";
   private List<PinyinEngine.Candidate> _pinyin_candidates = new ArrayList<PinyinEngine.Candidate>();
   /** Last non-pinyin layout used, for [SWITCH_PINYIN]. */
   private int _last_non_pinyin_layout = -1;
@@ -190,8 +194,17 @@ public class Keyboard2 extends InputMethodService
     PinyinCandidatesView.Listener l = new PinyinCandidatesView.Listener() {
       public void pinyin_candidate_selected(int index)
       {
+        boolean phrases = _pinyin_grid_shown && _grid_phrases;
         show_pinyin_grid(false);
-        _keyeventhandler.pinyin_candidate_selected(index);
+        if (!phrases)
+          _keyeventhandler.pinyin_candidate_selected(index);
+        else if (index > 0 && index <= _config.pinyin_phrases.size())
+          _keyeventhandler.insert_phrase(_config.pinyin_phrases.get(index - 1));
+      }
+
+      public void pinyin_show_phrases()
+      {
+        show_phrases();
       }
 
       public void pinyin_toggle_grid()
@@ -204,6 +217,48 @@ public class Keyboard2 extends InputMethodService
     _pinyin_grid_shown = false;
   }
 
+  /** Show the common phrases in place of the keyboard, or hide them. */
+  void show_phrases()
+  {
+    if (_pinyin_grid_shown)
+    {
+      show_pinyin_grid(false);
+      return;
+    }
+    ArrayList<String> items = new ArrayList<String>();
+    items.add(GRID_CLOSE);
+    items.addAll(_config.pinyin_phrases);
+    _grid_phrases = true;
+    open_grid();
+    _pinyin_candidates_grid.set_items(items, grid_row_height(),
+        grid_text_size());
+  }
+
+  int grid_row_height()
+  {
+    int h = _pinyin_candidates_view.bar_height();
+    if (h <= 0)
+      h = (int)(_config.keyboard_rows_height_pixels * 0.6f);
+    return (int)(h * 1.3f);
+  }
+
+  float grid_text_size()
+  {
+    float s = _pinyin_candidates_view.text_size();
+    return (s > 0f) ? s : grid_row_height() * 0.45f;
+  }
+
+  void open_grid()
+  {
+    ViewGroup.LayoutParams p = _pinyin_candidates_grid.getLayoutParams();
+    p.height = Math.max(_keyboard_layout_view.getHeight(), grid_row_height() * 4);
+    _pinyin_candidates_grid.setLayoutParams(p);
+    _keyboard_layout_view.setVisibility(View.GONE);
+    _pinyin_candidates_grid.setVisibility(View.VISIBLE);
+    _pinyin_grid_shown = true;
+    _pinyin_candidates_view.set_grid_shown(!_grid_phrases);
+  }
+
   /** Show every pinyin candidates in place of the keyboard. */
   void show_pinyin_grid(boolean show)
   {
@@ -213,15 +268,11 @@ public class Keyboard2 extends InputMethodService
     {
       if (_pinyin_candidates.isEmpty())
         return;
-      ViewGroup.LayoutParams p = _pinyin_candidates_grid.getLayoutParams();
-      p.height = Math.max(_keyboard_layout_view.getHeight(),
-          _pinyin_candidates_view.bar_height() * 4);
-      _pinyin_candidates_grid.setLayoutParams(p);
+      _grid_phrases = false;
+      open_grid();
       _pinyin_candidates_grid.set_candidates(_pinyin_candidates,
-          _pinyin_candidates_view.bar_height(),
-          _pinyin_candidates_view.text_size());
-      _keyboard_layout_view.setVisibility(View.GONE);
-      _pinyin_candidates_grid.setVisibility(View.VISIBLE);
+          grid_row_height(), grid_text_size());
+      return;
     }
     else
     {
@@ -613,6 +664,10 @@ public class Keyboard2 extends InputMethodService
           toggle_pinyin_layout();
           break;
 
+        case SWITCH_PHRASES:
+          show_phrases();
+          break;
+
         case SWITCH_BACKWARD:
           incrTextLayout(-1);
           break;
@@ -682,10 +737,9 @@ public class Keyboard2 extends InputMethodService
       _pinyin_candidates_view.set_candidates(candidates);
       if (candidates.isEmpty())
         show_pinyin_grid(false);
-      else if (_pinyin_grid_shown)
+      else if (_pinyin_grid_shown && !_grid_phrases)
         _pinyin_candidates_grid.set_candidates(candidates,
-            _pinyin_candidates_view.bar_height(),
-            _pinyin_candidates_view.text_size());
+            grid_row_height(), grid_text_size());
     }
 
     public void set_suggestions(Suggestions suggestions)

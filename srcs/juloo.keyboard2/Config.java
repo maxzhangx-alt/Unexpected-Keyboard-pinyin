@@ -6,8 +6,11 @@ import android.content.res.Resources;
 import android.util.DisplayMetrics;
 import android.util.TypedValue;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import juloo.cdict.Cdict;
 import juloo.keyboard2.dict.Dictionaries;
 import juloo.keyboard2.prefs.CustomExtraKeysPreference;
@@ -46,6 +49,11 @@ public final class Config
   public float slide_step_px;
   public boolean suggestions_enabled;
   public boolean suggestions_add_space;
+  /** Enabled fuzzy rules, see [PinyinEngine.FUZZY_RULES]. */
+  public Set<String> pinyin_fuzzy;
+  public boolean pinyin_correction;
+  /** Common phrases, inserted from the candidates bar. */
+  public List<String> pinyin_phrases;
   // Let the system handle vibration when false.
   public boolean vibrate_custom;
   // Control the vibration if [vibrate_custom] is true.
@@ -150,6 +158,15 @@ public final class Config
     number_row_symbols = number_row.equals("symbols");
     suggestions_enabled = _prefs.getBoolean("suggestions", true);
     suggestions_add_space = _prefs.getBoolean("suggestions_add_space", true);
+    pinyin_fuzzy = new HashSet<String>(_prefs.getStringSet("pinyin_fuzzy",
+          Collections.<String>emptySet()));
+    pinyin_correction = _prefs.getBoolean("pinyin_correction", true);
+    pinyin_phrases = new ArrayList<String>();
+    String phrases = _prefs.getString("pinyin_phrases",
+        res.getString(R.string.pinyin_phrases_default));
+    for (String line : phrases.split("\n"))
+      if (!line.trim().isEmpty())
+        pinyin_phrases.add(line.trim());
     // The baseline for the swipe distance correspond to approximately the
     // width of a key in portrait mode, as most layouts have 10 columns.
     // Multipled by the DPI ratio because most swipes are made in the diagonals.

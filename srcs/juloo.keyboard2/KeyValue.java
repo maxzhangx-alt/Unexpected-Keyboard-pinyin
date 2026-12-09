@@ -20,6 +20,7 @@ public final class KeyValue implements Comparable<KeyValue>
     ACTION,
     SWITCH_FORWARD,
     SWITCH_PINYIN,
+    SWITCH_PHRASES,
     SWITCH_BACKWARD,
     SWITCH_GREEKMATH,
     CAPS_LOCK,
@@ -650,6 +651,7 @@ public final class KeyValue implements Comparable<KeyValue>
       case "switch_back_clipboard": return eventKey("ABC", Event.SWITCH_BACK_CLIPBOARD, 0);
       case "switch_forward": return eventKey(0xE013, Event.SWITCH_FORWARD, FLAG_SMALLER_FONT);
       case "switch_backward": return eventKey(0xE014, Event.SWITCH_BACKWARD, FLAG_SMALLER_FONT);
+      case "phrases": return eventKey("常用", Event.SWITCH_PHRASES, FLAG_SMALLER_FONT);
       case "switch_pinyin": return eventKey("中/英", Event.SWITCH_PINYIN, FLAG_SMALLER_FONT);
       case "switch_greekmath": return eventKey("πλ∇¬", Event.SWITCH_GREEKMATH, FLAG_SMALLER_FONT);
       case "change_method": return CHANGE_METHOD;

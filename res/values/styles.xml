@@ -36,6 +36,7 @@
     <item name="android:background">@drawable/suggestions_item_background</item>
     <item name="android:textColor">?attr/colorLabel</item>
     <item name="android:maxLines">1</item>
+    <item name="android:ellipsize">end</item>
   </style>
   <style name="candidates_emoji">
     <item name="android:layout_width">@dimen/candidates_emoji_width</item>

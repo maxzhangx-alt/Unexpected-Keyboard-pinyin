@@ -2,6 +2,9 @@ package juloo.keyboard2;
 
 import java.io.FileInputStream;
 import java.io.InputStream;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import juloo.keyboard2.pinyin.PinyinDict;
 import juloo.keyboard2.pinyin.PinyinEngine;
@@ -86,6 +89,36 @@ public class PinyinEngineTest
       if (x.text.equals("你好") && x.consumed == 5)
         found = true;
     assertTrue(found);
+  }
+
+  @Test
+  public void corrections()
+  {
+    first("zhogn", "中");
+    first("zhognguo", "中国");
+    contains("xign", "星");
+    contains("jv", "句");
+  }
+
+  @Test
+  public void fuzzy()
+  {
+    try
+    {
+      engine.set_options(new HashSet<String>(Arrays.asList("z_zh", "in_ing", "n_l")), true);
+      contains("zongguo", "中国");
+      contains("xinfu", "幸福");
+      contains("niuxing", "流行");
+      first("zhongguo", "中国"); // Exact matches still come first
+      first("nihao", "你好");
+    }
+    finally
+    {
+      engine.set_options(Collections.<String>emptySet(), true);
+    }
+    // Disabled by default
+    for (PinyinEngine.Candidate c : q("zongguo"))
+      assertNotEquals("中国", c.text);
   }
 
   @Test

@@ -2,6 +2,7 @@ package juloo.keyboard2;
 
 import android.content.res.Resources;
 import android.view.KeyEvent;
+import java.util.ArrayList;
 import java.util.TreeMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -36,6 +37,13 @@ public final class LayoutModifier
     extra_keys.put(KeyValue.CONFIG, KeyboardData.PreferredPos.ANYWHERE);
     extra_keys.putAll(globalConfig.extra_keys_param);
     extra_keys.putAll(globalConfig.extra_keys_custom);
+    // Keys placed at a position chosen by the user. They are removed from the
+    // rest of the layout and placed at the end.
+    final TreeMap<KeyValue, KeyboardData.PreferredPos> forced_keys = new TreeMap<KeyValue, KeyboardData.PreferredPos>();
+    for (Map.Entry<KeyValue, KeyboardData.PreferredPos> e : globalConfig.extra_keys_custom.entrySet())
+      if (e.getValue().forced_dir >= 1 && e.getValue().next_to != null)
+        forced_keys.put(e.getKey(), e.getValue());
+    extra_keys.keySet().removeAll(forced_keys.keySet());
     // Number row and numpads are added after the modification pass to allow
     // removing the number keys from the main layout.
     KeyboardData.Row added_number_row = null;
@@ -74,7 +82,7 @@ public final class LayoutModifier
       {
         if (localized && !extra_keys.containsKey(key))
           return null;
-        if (remove_keys.contains(key))
+        if (remove_keys.contains(key) || forced_keys.containsKey(key))
           return null;
         return modify_key(key);
       }
@@ -85,6 +93,21 @@ public final class LayoutModifier
     extra_keys_keyset.removeAll(kw_keys);
     if (extra_keys.size() > 0)
       kw = kw.addExtraKeys(extra_keys.entrySet().iterator());
+    if (forced_keys.size() > 0)
+    {
+      ArrayList<KeyValue> displaced = new ArrayList<KeyValue>();
+      for (Map.Entry<KeyValue, KeyboardData.PreferredPos> e : forced_keys.entrySet())
+        kw = kw.place_key(e.getKey(), e.getValue().next_to,
+            e.getValue().forced_dir, displaced);
+      // Keys that were replaced are moved somewhere else.
+      TreeMap<KeyValue, KeyboardData.PreferredPos> moved = new TreeMap<KeyValue, KeyboardData.PreferredPos>();
+      Set<KeyValue> present = kw.getKeys().keySet();
+      for (KeyValue kv : displaced)
+        if (!present.contains(kv))
+          moved.put(kv, KeyboardData.PreferredPos.DEFAULT);
+      if (moved.size() > 0)
+        kw = kw.addExtraKeys(moved.entrySet().iterator());
+    }
     // Avoid adding extra keys to the number row
     if (added_number_row != null)
       kw = kw.insert_row(added_number_row, 0);

@@ -27,6 +27,9 @@
     <string name="pref_numpad_layout_e_low_first">小数字在上方</string>
     <string name="pref_extra_keys_title">选择要显示的按键</string>
     <string name="pref_extra_keys_custom">添加自定义按键</string>
+    <string name="pref_extra_keys_custom_position">位置（可选）：按键和角</string>
+    <string name="pref_extra_keys_custom_target">按键，例如 l</string>
+    <string name="pref_extra_keys_custom_auto">自动</string>
     <string name="pref_extra_keys_internal">选择要添加到键盘的按键</string>
     <string name="pref_category_typing">输入中输入</string>
     <string name="pref_swipe_dist_title">滑动触发距离</string>
@@ -159,6 +162,13 @@
     <string name="dictionaries_download_failed">下载失败: 请授予网络访问权限</string>
     <string name="pref_split_layout_wide">在宽屏上</string>
     <string name="pref_category_suggestions">建议</string>
+    <string name="pref_category_pinyin">拼音</string>
+    <string name="pref_pinyin_fuzzy_title">模糊音</string>
+    <string name="pref_pinyin_fuzzy_summary">把相近的读音视为相同</string>
+    <string name="pref_pinyin_correction_title">自动纠错</string>
+    <string name="pref_pinyin_correction_summary">例如 zhogn → zhong</string>
+    <string name="pref_pinyin_phrases_title">常用语</string>
+    <string name="pref_pinyin_phrases_summary">每行一条。点候选栏里的「常用语」即可输入。</string>
     <string name="pref_theme_e_everforestlight">Everforest Light</string>
     <string name="pref_theme_e_cobalt">钴蓝</string>
     <string name="pref_portrait_unfolded">竖屏展开模式</string>

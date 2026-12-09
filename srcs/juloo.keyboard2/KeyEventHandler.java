@@ -103,6 +103,13 @@ public final class KeyEventHandler
     }
   }
 
+  /** Insert a common phrase. The pinyin composition is committed first. */
+  public void insert_phrase(String text)
+  {
+    _pinyin.commit_best(_recv.getCurrentInputConnection());
+    send_text(text);
+  }
+
   /** A candidate was picked in the pinyin candidates view. */
   public void pinyin_candidate_selected(int index)
   {

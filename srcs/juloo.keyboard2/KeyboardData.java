@@ -67,6 +67,27 @@ public final class KeyboardData
     return with_rows(rows);
   }
 
+  /** Put [kv] at direction [dir] of the key holding [next_to], replacing the
+      value already there, which is added to [displaced]. Returns [this] if
+      [next_to] is not on the layout. */
+  public KeyboardData place_key(KeyValue kv, KeyValue next_to, int dir,
+      List<KeyValue> displaced)
+  {
+    KeyPos p = getKeys().get(next_to);
+    if (p == null || dir < 1 || dir > 8)
+      return this;
+    ArrayList<Row> rows_ = new ArrayList<Row>(rows);
+    Row row = rows_.get(p.row);
+    Key k = row.keys.get(p.col);
+    KeyValue old = k.getKeyValue(dir);
+    if (old != null && !old.equals(kv))
+      displaced.add(old);
+    ArrayList<Key> keys = new ArrayList<Key>(row.keys);
+    keys.set(p.col, k.withKeyValue(dir, kv));
+    rows_.set(p.row, new Row(keys, row.height, row.shift));
+    return with_rows(rows_);
+  }
+
   /** Place a key on the keyboard according to its preferred position. Mutates
       [rows]. Returns [false] if it couldn't be placed. */
   boolean add_key_to_preferred_pos(List<Row> rows, KeyValue kv, PreferredPos pos)
@@ -671,6 +692,11 @@ public final class KeyboardData
         Considered before [positions]. Might be [null]. */
     public KeyValue next_to = null;
 
+    /** When not [-1], the key must be placed exactly at this direction of
+        [next_to], replacing what's there. The key is removed from the rest of
+        the layout. */
+    public int forced_dir = -1;
+
     /** Array of positions to try in order. The special value [-1] as [row],
         [col] or [dir] means that the field is unspecified. Every possible
         values are tried for unspecified fields. Unspecified fields are
@@ -686,6 +712,15 @@ public final class KeyboardData
     {
       next_to = src.next_to;
       positions = src.positions;
+      forced_dir = src.forced_dir;
+    }
+
+    /** Exactly at direction [dir] of the key holding [next_to_]. */
+    public static PreferredPos forced(KeyValue next_to_, int dir)
+    {
+      PreferredPos p = new PreferredPos(next_to_);
+      p.forced_dir = dir;
+      return p;
     }
 
     static final KeyPos[] ANYWHERE_POSITIONS =

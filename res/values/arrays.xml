@@ -1,5 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+  <string-array name="pref_pinyin_fuzzy_values">
+    <item>z_zh</item>
+    <item>c_ch</item>
+    <item>s_sh</item>
+    <item>n_l</item>
+    <item>f_h</item>
+    <item>r_l</item>
+    <item>an_ang</item>
+    <item>en_eng</item>
+    <item>in_ing</item>
+  </string-array>
+  <string-array name="pref_pinyin_fuzzy_entries">
+    <item>z = zh</item>
+    <item>c = ch</item>
+    <item>s = sh</item>
+    <item>n = l</item>
+    <item>f = h</item>
+    <item>r = l</item>
+    <item>an = ang</item>
+    <item>en = eng</item>
+    <item>in = ing</item>
+  </string-array>
   <string-array name="pref_show_number_row_values">
     <item>no_number_row</item>
     <item>no_symbols</item>

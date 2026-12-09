@@ -314,7 +314,12 @@ public final class PinyinComposer
     else if (engine == null)
       _candidates = Collections.emptyList();
     else
+    {
+      juloo.keyboard2.Config conf = juloo.keyboard2.Config.globalConfig();
+      if (conf != null && conf.pinyin_fuzzy != null)
+        engine.set_options(conf.pinyin_fuzzy, conf.pinyin_correction);
       _candidates = engine.query(_input.toString(), MAX_CANDIDATES);
+    }
     _callback.pinyin_candidates_changed(_candidates);
   }
 

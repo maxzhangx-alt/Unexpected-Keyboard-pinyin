@@ -49,12 +49,21 @@ public class PinyinCandidatesGrid extends ScrollView
   public void set_candidates(List<PinyinEngine.Candidate> candidates,
       int row_height, float text_size)
   {
+    java.util.ArrayList<String> items = new java.util.ArrayList<String>();
+    for (PinyinEngine.Candidate c : candidates)
+      items.add(c.text);
+    set_items(items, row_height, text_size);
+  }
+
+  /** Show [items]. The listener receives the index in [items]. */
+  public void set_items(List<String> items, int row_height, float text_size)
+  {
     _rows.removeAllViews();
     LinearLayout row = null;
     int used = ROW_CELLS;
-    for (int i = 0; i < candidates.size(); i++)
+    for (int i = 0; i < items.size(); i++)
     {
-      String text = candidates.get(i).text;
+      String text = items.get(i);
       int c = Math.min(cells(text), ROW_CELLS);
       if (used + c > ROW_CELLS)
       {

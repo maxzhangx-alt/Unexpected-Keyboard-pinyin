@@ -7,4 +7,6 @@
   <string name="launcher_anim_dash">-</string>
   <string name="launcher_repo_url">https://github.com/Julow/Unexpected-Keyboard</string>
   <string name="pinyin_candidates_hint">拼音</string>
+  <string name="pinyin_phrases_button">常用语</string>
+  <string name="pinyin_phrases_default">好的，收到\n谢谢！\n稍等一下\n我在路上了，马上到\n不好意思，刚才在忙</string>
 </resources>

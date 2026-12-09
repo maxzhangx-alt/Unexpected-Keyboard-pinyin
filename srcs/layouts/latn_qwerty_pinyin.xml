@@ -36,7 +36,7 @@ backspace to select text, slide back to unselect, release to delete. Custom layo
     <key c="h" ne="=" sw="+"/>
     <key c="j" sw="「" se="」"/>
     <key c="k" nw="“" ne="”" sw="【" se="】"/>
-    <key c="l" ne="、" sw="\\"/>
+    <key c="l" ne="？" sw="\\"/>
   </row>
   <row>
     <key width="1.5" role="action" c="shift" ne="loc capslock"/>
@@ -45,7 +45,7 @@ backspace to select text, slide back to unselect, release to delete. Custom layo
     <key c="c" ne="《"/>
     <key c="v" ne="》"/>
     <key c="b" sw="/"/>
-    <key c="n" ne="：" sw="；" se="？"/>
+    <key c="n" ne="：" sw="；" se="、"/>
     <key c="m" nw="'" ne="&quot;" sw="，" se="。"/>
     <key width="1.5" role="action" c="backspace" ne="delete" w="delete_slider"/>
   </row>

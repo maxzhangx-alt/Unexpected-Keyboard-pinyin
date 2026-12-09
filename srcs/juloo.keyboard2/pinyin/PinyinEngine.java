@@ -3,9 +3,12 @@ package juloo.keyboard2.pinyin;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /** Convert Pinyin input into Chinese candidates.
 
@@ -52,6 +55,27 @@ public final class PinyinEngine
   static final double LEARN_WEIGHT = 2.5;
   /** Longest word considered, in syllables. */
   static final int MAX_WORD_SYLLABLES = 8;
+  /** Cost of a syllable read with a fuzzy rule ("zong" read as "zhong"). */
+  static final double FUZZY_COST = 2.5;
+  /** Cost of a syllable with a corrected typo ("zhogn" read as "zhong"). */
+  static final double CORRECTION_COST = 3.;
+
+  /** Fuzzy rules that can be enabled with [set_options]. Each rule makes two
+      initials or two finals equivalent. */
+  public static final String[] FUZZY_RULES = {
+    "z_zh", "c_ch", "s_sh", "n_l", "f_h", "r_l", "an_ang", "en_eng", "in_ing"
+  };
+
+  Set<String> _fuzzy = Collections.emptySet();
+  boolean _correct = true;
+
+  /** [fuzzy] contains the enabled rules from [FUZZY_RULES]. [correct]
+      enables the correction of common typos. */
+  public void set_options(Set<String> fuzzy, boolean correct)
+  {
+    _fuzzy = (fuzzy == null) ? Collections.<String>emptySet() : fuzzy;
+    _correct = correct;
+  }
 
   final PinyinDict _dict;
   /** Number of times the user selected a word. */
@@ -292,6 +316,21 @@ public final class PinyinEngine
       if (id >= 0)
         ts.add(new Token(id, id, pos + len, 0.));
     }
+    // Fuzzy rules and corrections.
+    if (!_fuzzy.isEmpty() || _correct)
+    {
+      int max_alt = Math.min(_dict.max_syllable_len + 1, seg_end - pos);
+      for (int len = 1; len <= max_alt; len++)
+      {
+        String s = input.substring(pos, pos + len);
+        for (Map.Entry<String, Double> v : alternatives(s).entrySet())
+        {
+          int id = _dict.syllable_id(v.getKey());
+          if (id >= 0 && !has_token(ts, id, pos + len))
+            ts.add(new Token(id, id, pos + len, v.getValue()));
+        }
+      }
+    }
     // Incomplete syllable at the end of a segment.
     String rest = input.substring(pos, seg_end);
     if (rest.length() <= _dict.max_syllable_len
@@ -316,6 +355,106 @@ public final class PinyinEngine
       }
     }
     return ts.toArray(NO_TOKENS);
+  }
+
+  static boolean has_token(List<Token> ts, int id, int end)
+  {
+    for (Token t : ts)
+      if (t.lo == id && t.hi == id && t.end == end)
+        return true;
+    return false;
+  }
+
+  /** Other spellings of [s] according to the enabled fuzzy rules and
+      corrections, with their cost. Might contain invalid syllables. */
+  Map<String, Double> alternatives(String s)
+  {
+    HashMap<String, Double> out = new HashMap<String, Double>();
+    // Corrections first, the fuzzy rules apply to the corrected spellings.
+    HashMap<String, Double> bases = new HashMap<String, Double>();
+    bases.put(s, 0.);
+    if (_correct)
+      for (String c : corrections(s))
+        bases.put(c, CORRECTION_COST);
+    for (Map.Entry<String, Double> b : bases.entrySet())
+    {
+      String base = b.getKey();
+      for (String ini : fuzzy_initials(base))
+        for (String fin : fuzzy_finals(ini))
+        {
+          double cost = b.getValue();
+          if (!fin.equals(base))
+            cost += FUZZY_COST;
+          if (fin.equals(s))
+            continue;
+          Double prev = out.get(fin);
+          if (prev == null || prev > cost)
+            out.put(fin, cost);
+        }
+    }
+    return out;
+  }
+
+  /** [s] and its variants with fuzzy initials. */
+  List<String> fuzzy_initials(String s)
+  {
+    ArrayList<String> r = new ArrayList<String>();
+    r.add(s);
+    if (s.isEmpty())
+      return r;
+    char c = s.charAt(0);
+    boolean h = s.length() > 1 && s.charAt(1) == 'h';
+    if ((c == 'z' || c == 'c' || c == 's') && _fuzzy.contains(c + "_" + c + "h"))
+      r.add(h ? s.substring(0, 1) + s.substring(2) : c + "h" + s.substring(1));
+    String rest = s.substring(1);
+    if (c == 'n' && _fuzzy.contains("n_l")) r.add("l" + rest);
+    if (c == 'l' && _fuzzy.contains("n_l")) r.add("n" + rest);
+    if (c == 'f' && _fuzzy.contains("f_h")) r.add("h" + rest);
+    if (c == 'h' && _fuzzy.contains("f_h")) r.add("f" + rest);
+    if (c == 'r' && _fuzzy.contains("r_l")) r.add("l" + rest);
+    if (c == 'l' && _fuzzy.contains("r_l")) r.add("r" + rest);
+    return r;
+  }
+
+  /** [s] and its variants with fuzzy finals. */
+  List<String> fuzzy_finals(String s)
+  {
+    ArrayList<String> r = new ArrayList<String>();
+    r.add(s);
+    for (String v : new String[]{ "an", "en", "in" })
+    {
+      if (!_fuzzy.contains(v + "_" + v + "g"))
+        continue;
+      if (s.endsWith(v + "g"))
+        r.add(s.substring(0, s.length() - 1));
+      else if (s.endsWith(v))
+        r.add(s + "g");
+    }
+    return r;
+  }
+
+  /** Corrections of common typos in [s]. */
+  static List<String> corrections(String s)
+  {
+    ArrayList<String> r = new ArrayList<String>();
+    int n = s.length();
+    if (n >= 3 && s.endsWith("gn")) // zhogn → zhong
+      r.add(s.substring(0, n - 2) + "ng");
+    if (s.endsWith("ion")) // xion → xiong
+      r.add(s + "g");
+    if (s.endsWith("uen")) r.add(s.substring(0, n - 3) + "un");
+    if (s.endsWith("iou")) r.add(s.substring(0, n - 3) + "iu");
+    if (s.endsWith("uei")) r.add(s.substring(0, n - 3) + "ui");
+    if (n >= 2)
+    {
+      char c = s.charAt(0);
+      // ü is written u after j, q, x, y and v after n, l.
+      if ((c == 'j' || c == 'q' || c == 'x' || c == 'y') && s.charAt(1) == 'v')
+        r.add(c + "u" + s.substring(2));
+      if ((c == 'n' || c == 'l') && s.startsWith("ue", 1))
+        r.add(c + "ve" + s.substring(3));
+    }
+    return r;
   }
 
   static boolean is_vowel(char c)
