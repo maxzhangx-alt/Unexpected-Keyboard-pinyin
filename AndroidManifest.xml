@@ -26,6 +26,7 @@
       </intent-filter>
     </activity>
 
+    <activity android:name="juloo.keyboard2.KeyEditorActivity" android:label="@string/pref_key_editor_title" android:theme="@style/appTheme" android:exported="false"/>
     <activity android:name="juloo.keyboard2.dict.DictionariesActivity" android:icon="@mipmap/ic_launcher" android:theme="@style/appTheme" android:exported="true" android:directBootAware="true">
       <intent-filter>
         <action android:name="android.intent.action.MAIN"/>

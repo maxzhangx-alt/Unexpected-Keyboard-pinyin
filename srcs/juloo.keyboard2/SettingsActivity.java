@@ -40,6 +40,15 @@ public class SettingsActivity extends PreferenceActivity
     findPreference("horizontal_margin_landscape_unfolded").setEnabled(foldableDevice);
     findPreference("keyboard_height_unfolded").setEnabled(foldableDevice);
     findPreference("keyboard_height_landscape_unfolded").setEnabled(foldableDevice);
+    findPreference("key_editor").setOnPreferenceClickListener(
+        new android.preference.Preference.OnPreferenceClickListener() {
+          public boolean onPreferenceClick(android.preference.Preference p)
+          {
+            startActivity(new android.content.Intent(SettingsActivity.this,
+                  KeyEditorActivity.class));
+            return true;
+          }
+        });
     if (getIntent().getBooleanExtra(EXTRA_EDIT_PHRASES, false))
       edit_phrases();
   }

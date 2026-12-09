@@ -52,6 +52,15 @@
     <string name="pref_character_size_summary">按键上显示的字符的大小 (%.2fx)</string>
     <string name="pref_theme">主题</string>
     <string name="pref_key_style">按键样式</string>
+    <string name="pref_key_editor_title">自定义按键</string>
+    <string name="pref_key_editor_summary">修改任意按键中间和各个角上的符号</string>
+    <string name="key_editor_help">先选布局，再点要修改的按键。改过的按键显示为蓝色。</string>
+    <string name="key_editor_no_layout">请先添加一个布局，「系统设置」布局不能编辑。</string>
+    <string name="key_editor_reset_layout">恢复这个布局的所有按键</string>
+    <string name="key_editor_dialog_title">编辑按键</string>
+    <string name="key_editor_dialog_help">中间格是点击输入，其他格对应往该方向滑动。清空一格就删掉那里的符号。也可以填按键名，如 copy、paste、esc、tab。标着「特殊键」的格子留空则保持不变，输入一个空格则删除。</string>
+    <string name="key_editor_special">（特殊键）</string>
+    <string name="key_editor_reset_key">恢复默认</string>
     <string name="pref_key_style_e_material">Material：圆角、无边框、角标更淡</string>
     <string name="pref_key_style_e_classic">经典：按主题原样</string>
     <string name="pref_key_style_e_pill">胶囊：全圆角按键</string>

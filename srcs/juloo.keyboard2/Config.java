@@ -84,6 +84,8 @@ public final class Config
       "pill", "square", "outline", "flat", "raised" or "classic" (as the
       theme defines it). */
   public String key_style;
+  /** Keys changed by the user with [KeyEditorActivity]. */
+  public KeyOverrides key_overrides;
   /** Size of a dp in pixels. */
   public float dp;
   public int circle_sensitivity;
@@ -220,6 +222,7 @@ public final class Config
     change_method_key_replacement = get_change_method_key_replacement(_prefs);
     extra_keys_param = ExtraKeysPreference.get_extra_keys(_prefs);
     extra_keys_custom = CustomExtraKeysPreference.get(_prefs);
+    key_overrides = KeyOverrides.load(_prefs);
     selected_number_layout = NumberLayout.of_string(_prefs.getString("number_entry_layout", "pin"));
     current_layout_narrow = _prefs.getInt("current_layout_portrait", 0);
     current_layout_wide = _prefs.getInt("current_layout_landscape", 0);
