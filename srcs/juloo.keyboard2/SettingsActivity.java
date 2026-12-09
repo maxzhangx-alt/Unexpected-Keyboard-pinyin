@@ -1,6 +1,12 @@
 package juloo.keyboard2;
 
+import android.app.AlertDialog;
+import android.content.DialogInterface;
 import android.content.SharedPreferences;
+import android.preference.EditTextPreference;
+import android.text.InputType;
+import android.view.Gravity;
+import android.widget.EditText;
 import android.content.res.Configuration;
 import android.os.Build;
 import android.os.Bundle;
@@ -9,6 +15,9 @@ import android.preference.PreferenceManager;
 
 public class SettingsActivity extends PreferenceActivity
 {
+  /** Open the editor of the common phrases directly. */
+  public static final String EXTRA_EDIT_PHRASES = "edit_pinyin_phrases";
+
   @Override
   public void onCreate(Bundle savedInstanceState)
   {
@@ -31,6 +40,41 @@ public class SettingsActivity extends PreferenceActivity
     findPreference("horizontal_margin_landscape_unfolded").setEnabled(foldableDevice);
     findPreference("keyboard_height_unfolded").setEnabled(foldableDevice);
     findPreference("keyboard_height_landscape_unfolded").setEnabled(foldableDevice);
+    if (getIntent().getBooleanExtra(EXTRA_EDIT_PHRASES, false))
+      edit_phrases();
+  }
+
+  /** A dialog to edit the common phrases, one per line. The activity is
+      closed afterwards, going back to the app being typed in. */
+  void edit_phrases()
+  {
+    final EditTextPreference pref =
+      (EditTextPreference)findPreference("pinyin_phrases");
+    final EditText text = new EditText(this);
+    text.setInputType(InputType.TYPE_CLASS_TEXT
+        | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+    text.setMinLines(5);
+    text.setGravity(Gravity.TOP | Gravity.START);
+    text.setText(pref.getText());
+    new AlertDialog.Builder(this)
+      .setTitle(R.string.pref_pinyin_phrases_title)
+      .setMessage(R.string.pref_pinyin_phrases_summary)
+      .setView(text)
+      .setPositiveButton(android.R.string.ok,
+          new DialogInterface.OnClickListener() {
+            public void onClick(DialogInterface d, int which)
+            {
+              pref.setText(text.getText().toString());
+            }
+          })
+      .setNegativeButton(android.R.string.cancel, null)
+      .setOnDismissListener(new DialogInterface.OnDismissListener() {
+        public void onDismiss(DialogInterface d)
+        {
+          finish();
+        }
+      })
+      .show();
   }
 
   void fallbackEncrypted()

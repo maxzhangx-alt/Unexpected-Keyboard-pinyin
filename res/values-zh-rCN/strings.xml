@@ -164,13 +164,16 @@
     <string name="pref_category_suggestions">建议</string>
     <string name="pref_category_pinyin">拼音</string>
     <string name="pinyin_forgotten">已忘记「%s」</string>
+    <string name="pinyin_phrase_added">已添加「%s」</string>
+    <string name="pinyin_phrase_removed">已删除「%s」</string>
+    <string name="pinyin_phrase_clipboard_empty">剪贴板是空的，请先复制要添加的文字</string>
     <string name="pinyin_demoted">「%s」的排序已降低</string>
     <string name="pref_pinyin_fuzzy_title">模糊音</string>
     <string name="pref_pinyin_fuzzy_summary">把相近的读音视为相同</string>
     <string name="pref_pinyin_correction_title">自动纠错</string>
     <string name="pref_pinyin_correction_summary">例如 zhogn → zhong</string>
     <string name="pref_pinyin_phrases_title">常用语</string>
-    <string name="pref_pinyin_phrases_summary">每行一条。点候选栏里的「常用语」即可输入。</string>
+    <string name="pref_pinyin_phrases_summary">每行一条。点候选栏里的「常用语」即可输入。在那里点「＋粘贴」可添加刚复制的文字，长按某条可删除。</string>
     <string name="pref_theme_e_everforestlight">Everforest Light</string>
     <string name="pref_theme_e_cobalt">钴蓝</string>
     <string name="pref_portrait_unfolded">竖屏展开模式</string>

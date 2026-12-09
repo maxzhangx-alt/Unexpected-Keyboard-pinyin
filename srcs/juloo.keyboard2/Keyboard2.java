@@ -196,11 +196,27 @@ public class Keyboard2 extends InputMethodService
       public void pinyin_candidate_selected(int index)
       {
         boolean phrases = _pinyin_grid_shown && _grid_phrases;
+        if (phrases && index == PHRASE_ADD)
+        {
+          add_phrase_from_clipboard();
+          return;
+        }
         show_pinyin_grid(false);
         if (!phrases)
           _keyeventhandler.pinyin_candidate_selected(index);
-        else if (index > 0 && index <= _config.pinyin_phrases.size())
-          _keyeventhandler.insert_phrase(_config.pinyin_phrases.get(index - 1));
+        else if (index == PHRASE_EDIT)
+        {
+          Intent intent = new Intent(Keyboard2.this, SettingsActivity.class);
+          intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+          intent.putExtra(SettingsActivity.EXTRA_EDIT_PHRASES, true);
+          startActivity(intent);
+        }
+        else
+        {
+          int i = index - PHRASES_FIRST;
+          if (i >= 0 && i < _config.pinyin_phrases.size())
+            _keyeventhandler.insert_phrase(_config.pinyin_phrases.get(i));
+        }
       }
 
       public void pinyin_show_phrases()
@@ -211,7 +227,10 @@ public class Keyboard2 extends InputMethodService
       public void pinyin_candidate_long_pressed(int index)
       {
         if (_pinyin_grid_shown && _grid_phrases)
+        {
+          remove_phrase(index - PHRASES_FIRST);
           return;
+        }
         boolean[] was_learned = new boolean[1];
         PinyinEngine.Candidate c =
           _keyeventhandler.pinyin_forget(index, was_learned);
@@ -246,13 +265,87 @@ public class Keyboard2 extends InputMethodService
       show_pinyin_grid(false);
       return;
     }
-    ArrayList<String> items = new ArrayList<String>();
-    items.add(GRID_CLOSE);
-    items.addAll(_config.pinyin_phrases);
     _grid_phrases = true;
     open_grid();
+    refresh_phrases_grid();
+  }
+
+  /** Items of the phrases grid: buttons, then the phrases. */
+  static final int PHRASE_ADD = 1;
+  static final int PHRASE_EDIT = 2;
+  static final int PHRASES_FIRST = 3;
+
+  void refresh_phrases_grid()
+  {
+    ArrayList<String> items = new ArrayList<String>();
+    items.add(GRID_CLOSE);
+    items.add(getString(R.string.pinyin_phrase_add_button));
+    items.add(getString(R.string.pinyin_phrase_edit_button));
+    items.addAll(_config.pinyin_phrases);
     _pinyin_candidates_grid.set_items(items, grid_row_height(),
         grid_text_size());
+  }
+
+  /** Add the text in the clipboard to the common phrases. */
+  void add_phrase_from_clipboard()
+  {
+    String text = null;
+    try
+    {
+      android.content.ClipboardManager cm = (android.content.ClipboardManager)
+        getSystemService(CLIPBOARD_SERVICE);
+      android.content.ClipData clip = cm.getPrimaryClip();
+      if (clip != null && clip.getItemCount() > 0)
+      {
+        CharSequence t = clip.getItemAt(0).coerceToText(this);
+        if (t != null)
+          text = t.toString().replace('\n', ' ').trim();
+      }
+    }
+    catch (Exception e) {}
+    if (text == null || text.isEmpty())
+    {
+      toast(getString(R.string.pinyin_phrase_clipboard_empty));
+      return;
+    }
+    ArrayList<String> phrases = new ArrayList<String>(_config.pinyin_phrases);
+    if (!phrases.contains(text))
+      phrases.add(text);
+    save_phrases(phrases);
+    toast(getString(R.string.pinyin_phrase_added, text));
+  }
+
+  void remove_phrase(int i)
+  {
+    if (i < 0 || i >= _config.pinyin_phrases.size())
+      return;
+    ArrayList<String> phrases = new ArrayList<String>(_config.pinyin_phrases);
+    String removed = phrases.remove(i);
+    save_phrases(phrases);
+    toast(getString(R.string.pinyin_phrase_removed, removed));
+  }
+
+  /** Store the phrases where both the keyboard and the settings read them. */
+  void save_phrases(List<String> phrases)
+  {
+    _config.pinyin_phrases = phrases;
+    String v = android.text.TextUtils.join("\n", phrases);
+    DirectBootAwarePreferences.get_shared_preferences(this).edit()
+      .putString("pinyin_phrases", v).apply();
+    try
+    {
+      android.preference.PreferenceManager.getDefaultSharedPreferences(this)
+        .edit().putString("pinyin_phrases", v).apply();
+    }
+    catch (Exception e) {} // Device locked
+    if (_pinyin_grid_shown && _grid_phrases)
+      refresh_phrases_grid();
+  }
+
+  void toast(String msg)
+  {
+    android.widget.Toast.makeText(this, msg,
+        android.widget.Toast.LENGTH_SHORT).show();
   }
 
   int grid_row_height()
